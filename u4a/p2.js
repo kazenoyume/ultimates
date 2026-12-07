@@ -301,6 +301,7 @@ function build(opts){
   SC['tea-p2-pass3']=scPass3(S('tea-p2-pass3'),SC['tea-p2-wt2']);
   SC['tea-p2-queue']=scQueue(S('tea-p2-queue'),SC['tea-p2-pass3']);
   SC['tea-p2-end']=scEnd();
+  for(const k in SC) if(window.TEA_applyKF) window.TEA_applyKF(SC[k]);
   return SC;
 }
 const ROWS=[

@@ -236,6 +236,7 @@ function build(opts){
   SC['tea-p4-beta']=scBeta(g('tea-p4-beta'));
   SC['tea-p4-aj']=scAJ(g('tea-p4-aj'));
   SC['tea-p4-prison']=scPrison();
+  for(const k in SC) if(window.TEA_applyKF) window.TEA_applyKF(SC[k]);
   return SC;
 }
 const ROWS=[

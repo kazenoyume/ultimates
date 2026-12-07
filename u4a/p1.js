@@ -22,7 +22,7 @@ function liquidCommon(tl,g,t0,{pools=true,dolls=false,dollFrom=0}={}){
 const handActor=(x,y,o={})=>({id:'hand',kind:'boss',x,y,r:2,col:'var(--water)',n:'手',...o});
 
 function scOpen(o={}){
-  const g=(+o.gap||0)*45, Q=p=>rotP(p,g), tl=new TL();
+  const g=((o.gap!=null?+o.gap:4)*45+180)%360, Q=p=>rotP(p,g), tl=new TL();
   /* 場景時間 0 = 戰鬥 6.0 秒 */
   const init={boss:[0,-5],MT:[0,-9],ST:[-3,-4],H1:[2.6,3.8],H2:[-2.6,3.8],D1:[-1.6,1.2],D2:[1.6,1.2],D3:[-4.2,2.6],D4:[4.2,2.6]};
   tl.add({k:'v',t:4.6,d:.8,dir:0,arc:90,r:12,col:'tank'});
@@ -40,8 +40,8 @@ function scOpen(o={}){
       {d:4.2,n:N.cascade+' 讀條',cap:'全體攻擊（傾瀉）。\n爆發時機：傾瀉讀條時吃藥，落地瞬間開爆發（另一種做法是落地後 2～3 個 GCD 再爆發，ST 也一起）。',who:[['*','吃藥，準備爆發']]},
       {d:6.6,n:'分裂・就位',cap:'場邊出現 3 個水圈（不能踩），以「沒有水圈的方向」當作南。\n活水之手分出來（血量平分）。\nMT 把本體沿路拉到南邊場邊；ST 拿手，自己站中央，把手放在中央偏西北。\nD4・H1・D3 各自到西・東・北水圈旁準備引導；其他人到本體後方。\n只打本體，不要用範圍攻擊。',
        who:[['MT','把本體拉到南邊場邊'],['ST','拿手，站中央（手在中央偏西北）'],['D4','西水圈南側外圈'],['H1','東水圈南側外圈'],['D3','北水圈的西南側，內圈線上'],['D1,D2,H2','到本體後方（南）']]}],
-    vary:[`水圈缺口的方向（目前：${DIRN[(+o.gap||0)]}）→ 整張圖以缺口當南旋轉`],
-    opts:[{id:'gap',label:'水圈缺口',val:String(+o.gap||0),options:DIRN.map((d,i)=>[String(i),d])}]});
+    vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）→ 整張圖以缺口當南旋轉`],
+    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])}]});
   return sc;
 }
 
@@ -62,7 +62,7 @@ function rot(tl,g){
 }
 
 function scSplit(o={}){
-  const g=(+o.gap||0)*45, orbs=o.orbs||'nw', tl=new TL();
+  const g=((o.gap!=null?+o.gap:4)*45+180)%360, orbs=o.orbs||'nw', tl=new TL();
   /* 場景時間 0 = 戰鬥 26.0 秒 */
   const init={boss:[4.4,15],MT:[6.8,18],ST:[0,0],H1:[16.9,6.8],D4:[-17.1,6.8],D3:[-6.6,-9.5],H2:[0.6,12],D1:[1.8,12.4],D2:[-1,12.4]};
   liquidCommon(tl,0,-1,{dolls:true,dollFrom:12.4});
@@ -106,14 +106,14 @@ function scSplit(o={}){
        who:[['MT','開無敵，吃本體＋手的死刑'],['D4','西：外圈引導 → 往南'],['H1','東：外圈引導 → 往南'],['D3','北：引導後經中央到本體後方'],['*','本體後方']]},
       {d:5.4,n:N.pain,cap:'4 隻狩獵人偶出現（污染蒸氣）→ 不處理。\n2 個水圈出現藍色水球，慢慢往王移動（碰到人或王會爆）。\n苦痛之手：本體和手血量差距大會變成大傷害 → 這套打法不調血量，全團開減傷硬吃。\n減傷時機：離別之手前後開、雙死刑時補上；護盾在萬變水波之後。牽制・昏亂・雪仇・武器破壞一律放在「手」身上。',
        who:[['*','全員在南邊疊好，減傷全開'],['MT','繼續拿著兩隻王']]}],
-    vary:[`水圈缺口的方向（目前：${DIRN[(+o.gap||0)]}）`,`出現水球的 2 個水圈（目前：${{nw:'北・西',ne:'北・東',ew:'東・西'}[orbs]}）`],
-    opts:[{id:'gap',label:'水圈缺口',val:String(+o.gap||0),options:DIRN.map((d,i)=>[String(i),d])},
+    vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`,`出現水球的 2 個水圈（目前：${{nw:'北・西',ne:'北・東',ew:'東・西'}[orbs]}）`],
+    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])},
           {id:'orbs',label:'水球出現',val:orbs,options:[['nw','北・西水圈'],['ne','北・東水圈'],['ew','東・西水圈']]}]});
   return sc;
 }
 
 function scBurn(o={},prev){
-  const g=(+o.gap||0)*45, tl=new TL();
+  const g=((o.gap!=null?+o.gap:4)*45+180)%360, tl=new TL();
   /* 場景時間 0 = 戰鬥 45.0 秒 */
   const e=endPos(prev), init={...rotM({boss:[4.4,15]},0)};
   const un=Object.fromEntries(Object.entries(e).map(([k,p])=>[k,rotP(p,-g)]));
@@ -141,8 +141,8 @@ function scBurn(o={},prev){
        who:[['MT','沿外圈拉到西水圈前'],['*','到西南～南的外圈']]},
       {d:6.1,n:'ST 拿手',cap:'拉好後 ST 挑釁手。\n本體和手的死刑會同時來 → MT・ST 不要站在一起，各吃各的。',who:[['ST','挑釁手，和 MT 分開站'],['MT','拿本體'],['*','在本體後方輸出']]},
       {d:10,n:'打倒本體',cap:'死刑・人偶的範圍・水球 都避開就好，全員全力輸出。\n第 2 次苦痛之手（約 1:10）之前打倒本體 → 直接進入轉場。',who:[['*','全力輸出']]}],
-    vary:[`水圈缺口的方向（目前：${DIRN[(+o.gap||0)]}）`],
-    opts:[{id:'gap',label:'水圈缺口',val:String(+o.gap||0),options:DIRN.map((d,i)=>[String(i),d])}]});
+    vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`],
+    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])}]});
   return sc;
 }
 
@@ -226,14 +226,17 @@ function scWaymarks(){
 
 function build(opts){
   const g=id=>opts[id]||{};
-  const gap=(opts['tea-l-open']||opts['tea-l-split']||opts['tea-l-burn']||{}).gap;
-  const share=o=>gap!=null?{...o,gap}:o;
+  /* 三段共用同一場實戰：缺口方向取自該場 */
+  let set=1; for(const id of ['tea-l-open','tea-l-split','tea-l-burn']) if(opts[id]&&opts[id].set!=null) set=+opts[id].set;
+  const gap=window.TEA_PRESETS.p1[set].gap;
+  const share=o=>({...o,set,gap});
   const SC={};
   SC['tea-waymarks']=scWaymarks();
   SC['tea-l-open']=scOpen(share(g('tea-l-open')));
   SC['tea-l-split']=scSplit(share(g('tea-l-split')));
   SC['tea-l-burn']=scBurn(share(g('tea-l-burn')),SC['tea-l-split']);
   SC['tea-lc']=scLC(g('tea-lc'));
+  for(const k in SC) if(window.TEA_applyKF) window.TEA_applyKF(SC[k]);
   return SC;
 }
 const fmtLC=t=>r2(t-195); /* 轉場後時間（第 1 發約 0:05） */

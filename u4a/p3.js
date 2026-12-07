@@ -33,7 +33,8 @@ function scStasis(o={}){
   POS[S.agg[0]]=[-18.4,-4]; POS[S.agg[1]]=[-18.4,4];
   /* 禁止：自己那側是巡航 → 往巡航走到標點附近吃第 3 刀 */
   const farIn=bjL?S.far[1]:S.far[0];
-  const P=Object.fromEntries(Object.entries(POS).map(([k,p])=>[k,M(p)]));
+  /* 無＝左邊那隻、接近＝右邊那隻、禁止＝T/H 西牆・DPS 東牆（都固定）；只有加重罪看正義號在哪側 */
+  const P={...POS}; for(const r of S.agg) P[r]=M(POS[r]);
   tl.each(P,T(493.5),3.2);
   tl.mv(farIn,T(497),1.6,bjL?[15.2,0]:[-15.2,0]);
   tl.add({k:'tx',t:T(500),d:9,x:0,y:-17,s:'時間停止中（9 秒）不能動'});
@@ -224,6 +225,7 @@ function build(opts){
   SC['tea-p3-inception']=scInception(g('tea-p3-inception'));
   SC['tea-p3-wormhole']=scWormhole(g('tea-p3-wormhole'));
   SC['tea-p3-summon']=scSummon();
+  for(const k in SC) if(window.TEA_applyKF) window.TEA_applyKF(SC[k]);
   return SC;
 }
 const ROWS=[
