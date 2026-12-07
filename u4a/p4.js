@@ -1,0 +1,233 @@
+/* 絕亞 P4：完美亞歷山大（ぬけまる）
+   規則：ぬけまる準拠的巨集（Sasamipyan、neko14 等）；座標：6 場 FFLogs 擊殺紀錄；時間：cactbot 時間軸（列表時間＝P4 開始後） */
+(()=>{
+const U=window.UWU,{TL,r2,pol,finalize,endPos,badge,rw,INF,angTo}=U;
+const N={fw:'終審判決',motion:'行動命令',still:'靜止命令',optical:'制導',indiv:'個體斷罪',coll:'群體斷罪',fa:'未來觀測 α',ca:'未來確定 α',
+  fb:'未來觀測 β',cb:'未來確定 β',sac:'聖禮',rsac:'拜火聖禮',jjump:'正義之躍',ocp:'加重誅罰',op:'誅罰',aj:'神聖大審判',grace:'株連',
+  ti:'時空干涉',prison:'時間牢獄',obl:'污名神判',sol:'連帶神判',sev:'重罰神判',surety:'誓約神判'};
+const R8=['MT','ST','H1','H2','D1','D2','D3','D4'];
+const PA={bossName:'完美亞歷山大',bossCol:'#c9a227',bossR:3};
+const done=sc=>finalize({...PA,...sc});
+const PS=k=>window.TEA_PRESETS[k];
+const pick=(o,k)=>{const set=o.set!=null?+o.set:1;return [set,PS(k)[set]]};
+const setOpt=(k,set,lab)=>({id:'set',label:'實戰紀錄',val:String(set),options:PS(k).map((x,i)=>[String(i),x.tag+(lab?'（'+lab(x)+'）':'')])});
+const COLS={yp:['黃親','#d4a000'],yc:['黃子','#e0b84a'],pp:['紫親','#8a55d6'],pc:['紫子','#a782e0']};
+const SOUTH=Object.fromEntries(R8.map((k,i)=>[k,[r2(-3.6+(i%4)*2.4),r2(6.5+Math.floor(i/4)*2.2)]]));
+const startPos=()=>({...SOUTH,MT:[0,-8.5]});
+
+/* ---------- 終審判決・制導 ---------- */
+const SPREAD={MT:[-3.5,-13],ST:[3.5,-13],H1:[-6,-2.5],H2:[6,-2.5],D3:[-10,8],D1:[-3.5,10.5],D2:[3.5,10.5],D4:[10,8]};
+function scFW(o={}){
+  const [set,P]=pick(o,'fw'), tl=new TL(), T=t=>r2(t-2);
+  const init=startPos();
+  tl.cast(T(5.1),4,N.fw);
+  for(const k of ['yp','yc','pp','pc']) for(const r of P[k]) tl.add({k:'badge',on:r,s:COLS[k][0],t:T(10),d:T(30)-T(10),col:COLS[k][1]});
+  /* 黃親到北邊場邊、其他人到紫親旁（南） */
+  const yp=P.yp[0], pp=P.pp[0];
+  tl.mv(yp,T(11),2.5,[0,-18.5]);
+  tl.mv(pp,T(11),2.5,[0,13.6]);
+  R8.filter(r=>r!==yp&&r!==pp).forEach((r,i)=>tl.mv(r,T(11),2.5,[r2(-3+(i%3)*1.5),r2(10.4+Math.floor(i/3)*1.2)]));
+  tl.cast(T(12.3),4,N.motion); tl.add({k:'tx',t:T(15.4),d:1.6,x:0,y:-4,s:'命令：照讀條指示「動」或「停」'});
+  tl.add({k:'tx',t:T(19.5),d:3,x:0,y:-4,s:'強制移動（依 debuff）'});
+  /* 第 2 段：紫親留在南、其他人往北 */
+  R8.filter(r=>r!==yp&&r!==pp).forEach((r,i)=>tl.mv(r,T(23.6),2.2,[r2(-3+(i%3)*1.5),r2(-8.6+Math.floor(i/3)*1.2)]));
+  tl.mv(yp,T(23.6),1,[0,-19]);
+  tl.cast(T(23.4),4,N.still); tl.add({k:'tx',t:T(26.5),d:1.6,x:0,y:3,s:'第 2 次命令'});
+  /* 制導 ×2：分攤（TH 北・DPS 南）或散開（3 排） */
+  const STACK={MT:[-1,-7.5],ST:[1,-7.5],H1:[-1,-6],H2:[1,-6],D1:[-1,6],D2:[1,6],D3:[-1,7.5],D4:[1,7.5]};
+  const opt=P.opt||['stack','spread'];
+  [[34.6,36.5,38.6],[40.8,42.7,44.7]].forEach(([c0,c1,hit],i)=>{
+    const kind=opt[i]||'stack';
+    tl.cast(T(c0),2,N.optical); tl.each(kind==='stack'?STACK:SPREAD,T(c0)-1.5,2);
+    if(kind==='stack'){tl.add({k:'c',t:T(hit)-.8,d:.8,x:0,y:-6.8,r:3.5,share:1});tl.add({k:'c',t:T(hit)-.8,d:.8,x:0,y:6.8,r:3.5,share:1})}
+    else for(const r of R8) tl.add({k:'c',t:T(hit)-.8,d:.8,on:r,r:3});
+  });
+  const nm=k=>k==='stack'?'分攤（'+N.coll+'）':'散開（'+N.indiv+'）';
+  return done({id:'tea-p4-fw',title:N.fw+'・'+N.optical,init:{...init,boss:[0,0]},bossDir:0,tl,
+    steps:[
+      {d:T(10),n:'開場',cap:'完美亞歷山大在場中。MT 在北側拿王，其他人在南側。',who:[['MT','北側拿王'],['*','南側']]},
+      {d:T(16.2)-T(10),n:N.fw,cap:`發下 4 種 debuff：黃親（1 人）・黃子（3 人）・紫親（1 人）・紫子（3 人）。\n黃親單獨到北邊場邊；紫親在南、其他 6 人在紫親旁邊（北側一點）。\n（黃子碰到黃親會死 → 拉開距離；紫子離紫親太遠會死 → 待在旁邊）`,
+       who:[[yp,'黃親：北邊場邊'],[pp,'紫親：南邊'],['*','紫親旁邊']]},
+      {d:T(24)-T(16.2),n:'命令・強制移動',cap:'行動／靜止命令：讀條結束時，行動＝要在移動、靜止＝不能動。\n判定後依 debuff 強制移動，之後再判定一次。',who:[['*','照命令動或停']]},
+      {d:T(30)-T(24),n:'第 2 段',cap:'紫親留在南，其他人回到北側（黃親仍在北邊場邊）。再一次命令判定。',who:[[pp,'南邊不動'],['*','北側']]},
+      {d:T(39)-T(30),n:N.optical+' 1：'+nm(opt[0]),cap:'制導 2 次，每次隨機是分攤或散開。\n分攤：TH 北・DPS 南（同組被點 2 個時依順序分到南北）。\n散開：上排 MT・ST、中排 H1・H2、下排 D3・D1・D2・D4。',
+       who:[['MT,ST,H1,H2','分攤：北'],['D1,D2,D3,D4','分攤：南']]},
+      {d:T(46)-T(39),n:N.optical+' 2：'+nm(opt[1]),cap:'第 2 次制導（和第 1 次相反的種類居多）。',who:[['*','依種類分攤或散開']]}],
+    vary:['黃／紫的分配（隨機）',`制導的順序（目前：${nm(opt[0])} → ${nm(opt[1])}）`],
+    opts:[setOpt('fw',set,x=>`黃親 ${x.yp[0]}・紫親 ${x.pp[0]}`)]});
+}
+
+/* ---------- 未來觀測 α／未來確定 α ---------- */
+const RING=[[-21.7,-9],[-9,-21.7],[9,-21.7],[21.7,-9]];
+function crossAt(tl,t,p){const a=angTo(p,[0,0]);tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:7,h:60,rot:a});tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:7,h:60,rot:(a+90)%360})}
+function scAlpha(o={}){
+  const [set,P]=pick(o,'al'), tl=new TL(), T=t=>r2(t-50);
+  const sx=P.safe==='w'?-1:1, north=[r2(7.2*sx),-16], south=[r2(-7.2*sx),16];
+  const init={...startPos(),boss:[0,0]};
+  tl.cast(T(53.8),4,N.fa);
+  tl.add({k:'tx',t:T(57.6),d:T(82)-T(57.6),x:0,y:-4,s:'看分身：自己的罰、哪一隻不放十字'});
+  /* 分身（示意）：8 個分身先東西 4:4 */
+  R8.forEach((r,i)=>tl.actor({id:'cl'+i,x:i<4?-10:10,y:-4.5+(i%4)*3,r:.9,col:'#c9a227',hollow:1,n:r,show:[T(58),T(76)]}));
+  tl.cast(T(78.9),3.6,N.ca);
+  RING.forEach((p,i)=>tl.actor({id:'pa'+i,kind:'boss',x:p[0],y:p[1],r:2.2,col:'#c9a227',n:'亞',dir:angTo(p,[0,0]),show:[T(86),T(97)]}));
+  /* 走位：名譽罰 → 王側（北）安全點；集團罰＋無職 → 對面偏東；加重罰 → 對面偏西 */
+  const obl=P.obl||[], sev=P.sev;
+  tl.mv(sev,T(84),3,north);
+  const rest=R8.filter(r=>r!==sev);
+  rest.forEach((r,i)=>{const isO=obl.includes(r);const j=isO?obl.indexOf(r):rest.filter(x=>!obl.includes(x)).indexOf(r);tl.mv(r,T(84),3.2,[r2(south[0]+(isO?-1.9:1.9)),r2(south[1]-1.2+j*1.1)])});
+  tl.add({k:'badge',on:sev,s:'名譽罰',t:T(83),d:T(97)-T(83),col:'#d04040'});
+  for(const r of obl) tl.add({k:'badge',on:r,s:'加重罰',t:T(83),d:T(97)-T(83),col:'#a05ce0'});
+  tl.add({k:'tx',t:T(89.6),d:5,x:0,y:2,s:'命令：做和分身「相反」的動作'});
+  tl.add({k:'c',t:T(92.1),d:.7,on:sev,r:14,col:'#d04040'});
+  tl.add({k:'c',t:T(93.6),d:.7,x:south[0]+1.9,y:south[1],r:3,share:1});
+  for(const r of obl) tl.add({k:'c',t:T(94.4),d:.6,on:r,r:1.4});
+  const casters=RING.filter(p=>!(Math.abs(p[0])===9&&Math.sign(p[0])===sx));
+  casters.forEach((p,i)=>crossAt(tl,T(94.4)+i*.5,p));
+  return done({id:'tea-p4-alpha',title:N.fa,init,bossDir:0,bossShow:[0,T(85.6)],tl,
+    steps:[
+      {d:T(57.6),n:'集合',cap:'王在場中，全員在南側。',who:[['*','南側集合']]},
+      {d:T(78.9)-T(57.6),n:N.fa,cap:'出現 8 個分身，演出「未來」：\n・罰只顯示在自己的分身上（debuff 欄看不到）：名譽罰 1・集團罰 1・加重罰 3・無職 3\n・2 次行動／靜止命令：第 2 次分身會故意做錯 → 實戰要做相反的動作\n・北側外圈 4 隻亞歷山大裡有 1 隻（中間兩隻之一）不放十字 → 那隻腳下和它的對角是安全點',
+       who:[['*','看分身：自己的罰、不放十字的那隻']]},
+      {d:T(89.8)-T(78.9),n:N.ca+'・站位',cap:`ぬけまる：［王側安全點］名譽罰／［對面安全點］左＝集團罰＋無職、右＝加重罰（面向安全點看）。\n本圖：不放十字的是${sx<0?'西北':'東北'}側那隻 → 名譽罰 ${sev} 到${sx<0?'西北':'東北'}，其他人到${sx<0?'東南':'西南'}。`,
+       who:[[sev,'名譽罰：王側安全點'],[obl.join(','),'加重罰：對面安全點（偏西）'],['*','集團罰＋無職：對面安全點（偏東）']]},
+      {d:T(97)-T(89.8),n:'命令・罰・十字',cap:'命令要和分身相反；名譽罰（大範圍）→ 集團罰分攤 → 加重罰（單體，不能再吃別的）→ 3 隻亞歷山大依序放十字。',
+       who:[['*','停在安全點']]}],
+    vary:[`不放十字的那隻（目前：${sx<0?'西北':'東北'}側）`,'各人的罰（隨機）'],
+    opts:[setOpt('al',set,x=>`安全側 ${x.safe==='w'?'西北':'東北'}・名譽罰 ${x.sev}`)]});
+}
+
+/* ---------- 加重誅罰・誅罰（換坦） ---------- */
+function scPunish(){
+  const tl=new TL(), T=t=>r2(t-104);
+  const init={...startPos(),ST:[1.4,-8.5],boss:[0,0]};
+  tl.cast(T(105),3,N.ocp);
+  [111.1,112.2,113.3].forEach((t,i)=>tl.add({k:'c',t:T(t)-.6,d:.6,on:'MT',r:3,share:i===0?1:0,col:'tank'}));
+  tl.cast(T(114.2),3,N.op); tl.add({k:'mk',icon:'target',s:'挑釁',t:T(115.2),d:1.2,on:'ST'});
+  tl.mv('MT',T(115.6),1,[-3,-8]); tl.add({k:'c',t:T(116.7),d:.6,on:'ST',r:3,col:'tank'});
+  return done({id:'tea-p4-punish',title:N.ocp+'・'+N.op,init,bossDir:0,tl,
+    steps:[
+      {d:T(114),n:N.ocp,cap:'對 MT 連續 3 下（第 1 下兩坦分攤，之後單體）。',who:[['MT,ST','第 1 下一起吃，之後 MT 吃'],['*','南側']]},
+      {d:T(118)-T(114),n:N.op+'（換坦）',cap:'接著誅罰 → ST 挑釁換坦。\n減傷分配例：α 後雙坦減傷＋MT 吃；β 後 MT 無敵；大審判後 ST 無敵（依隊伍安排）。',who:[['ST','挑釁接誅罰'],['MT','退開']]}],vary:[]});
+}
+
+/* ---------- 未來觀測 β／未來確定 β ---------- */
+function scBeta(o={}){
+  const [set,P]=pick(o,'be'), tl=new TL(), T=t=>r2(t-125);
+  const init={...startPos(),boss:[0,0]};
+  const yp=P.yp[0], pp=P.pp[0], yc=P.yc, pc=P.pc, near=P.near||[], far=P.far||[];
+  const pcNone=pc.find(r=>!near.includes(r)&&!far.includes(r)), pcFar=pc.find(r=>far.includes(r)), pcNear=pc.find(r=>near.includes(r));
+  tl.cast(T(129.3),3,N.fb); tl.add({k:'tx',t:T(132.3),d:T(169)-T(132.3),x:0,y:-4,s:'看分身：自己是黃／紫、親／子、連線'});
+  tl.cast(T(167.3),3,N.cb);
+  /* 起點：黃親北北西、紫親東邊場邊、其他人在東側集合 */
+  tl.mv(yp,T(171),3,[-5,-18]); tl.mv(pp,T(171),3,[19,0]);
+  R8.filter(r=>r!==yp&&r!==pp).forEach((r,i)=>tl.mv(r,T(171),3,[r2(15.4+(i%2)*1.2),r2(-2.6+Math.floor(i/2)*1.3)]));
+  for(const [k,arr] of [['yp',[yp]],['yc',yc],['pp',[pp]],['pc',pc]]) for(const r of arr) tl.add({k:'badge',on:r,s:COLS[k][0],t:T(177),d:T(196)-T(177),col:COLS[k][1]});
+  for(const r of near) tl.add({k:'badge',on:r,s:'接近',t:T(177),d:T(181.5)-T(177),col:'#3aa860',dy:1.15});
+  for(const r of far) tl.add({k:'badge',on:r,s:'禁止',t:T(177),d:T(181.5)-T(177),col:'#3a8ee0',dy:1.15});
+  if(near.length===2) tl.add({k:'te',a:near[0],b:near[1],t:T(177),d:4.5,col:'green'});
+  if(far.length===2) tl.add({k:'te',a:far[0],b:far[1],t:T(177),d:4.5,col:'#3a8ee0'});
+  /* 強制移動後：黃組＋綠線紫子到北、無職紫子到西、藍線紫子到南、紫親在東 */
+  const northers=[yp,...yc,pcNear].filter(Boolean);
+  northers.forEach((r,i)=>tl.mv(r,T(178.5),2.6,[r2(-3+(i%3)*2),r2(-16.5+Math.floor(i/3)*1.6)]));
+  if(pcNone) tl.walk(pcNone,T(178.5),3.6,[[-5,-1],[-17.5,1]]);
+  if(pcFar) tl.mv(pcFar,T(178.5),3.6,[-1,18.5]);
+  tl.cast(T(179.5),3,N.jjump,'分身');
+  for(const r of [pp,pcNone,pcFar].filter(Boolean)) tl.add({k:'c',t:T(182.1),d:.7,on:r,r:5});
+  tl.add({k:'c',t:T(183.6),d:.7,x:-1,y:-16,r:4,share:1});
+  /* 制導：分攤（黃北・紫南）或散開 */
+  tl.cast(T(184.5),2,N.optical);
+  if(P.opt==='spread'){R8.forEach((r,i)=>tl.mv(r,T(186.6),2,pol(i*45,8)));R8.forEach(r=>tl.add({k:'c',t:T(188.2),d:.6,on:r,r:3}))}
+  else{const Y=[yp,...yc],Pp=[pp,...pc];Y.forEach((r,i)=>tl.mv(r,T(186.6),2,[r2(-1.5+(i%2)*3),r2(-9+Math.floor(i/2)*1.2)]));Pp.forEach((r,i)=>tl.mv(r,T(186.6),2,[r2(-1.5+(i%2)*3),r2(5+Math.floor(i/2)*1.2)]));
+    tl.add({k:'c',t:T(188.2),d:.6,x:0,y:-8.4,r:3.5,share:1});tl.add({k:'c',t:T(188.2),d:.6,x:0,y:5.6,r:3.5,share:1})}
+  /* 拜火聖禮：往放月環的那隻跑（腳下安全） */
+  const rx=P.rad==='w'?-1:1;
+  tl.actor({id:'rpa',kind:'boss',x:19*rx,y:0,r:2.2,col:'#c9a227',n:'亞',dir:rx>0?270:90,show:[T(189),T(197)]});
+  R8.forEach((r,i)=>tl.mv(r,T(189.6),2.6,[r2(15.6*rx+(i%2)*1.2*rx),r2(-2.4+Math.floor(i/2)*1.3)]));
+  tl.add({k:'o',t:T(193.4),d:.8,x:19*rx,y:0,r0:6,r1:40});
+  return done({id:'tea-p4-beta',title:N.fb,init,bossDir:0,bossShow:[0,T(173.3)],tl,
+    steps:[
+      {d:T(132.3),n:'集合',cap:'全員南側。',who:[['*','南側']]},
+      {d:T(170.3)-T(132.3),n:N.fb,cap:'分身演出未來。從分身判斷自己的身分：\n・外圈不動的是「親」：偏東西＝黃親、偏南＝紫親\n・其他是「子」，再看自己有沒有綠線（接近）或藍線（禁止）\n倖存分身中最遠的人會被正義之躍跳。',
+       who:[['*','看分身判斷黃／紫、親／子、連線']]},
+      {d:T(177.5)-T(170.3),n:N.cb+'・起點',cap:`ぬけまる起點：黃親在北偏西（${yp}）、紫親在東邊場邊（${pp}）、其他人在紫親內側集合。`,
+       who:[[yp,'黃親：北偏西'],[pp,'紫親：東邊場邊'],['*','東側集合']]},
+      {d:T(184.4)-T(177.5),n:'強制移動・'+N.jjump,cap:`強制移動後引導正義之躍（跳最遠的人）：\n・紫親（${pp}）東邊外圈・無職紫子（${pcNone||'—'}）西邊外圈・藍線紫子（${pcFar||'—'}）南邊外圈\n・其他人（黃組＋綠線紫子）在北側。之後集團罰分攤。`,
+       who:[[pp,'東：引導跳躍'],[pcNone||pp,'西：引導跳躍'],[pcFar||pp,'南：引導跳躍'],['*','北側']]},
+      {d:T(189.4)-T(184.4),n:N.optical+'：'+(P.opt==='spread'?'散開':'分攤'),cap:'制導：分攤＝黃組北・紫組南（標記一定在黃親和紫親身上）；散開＝圍著治療散開。\n跳躍落地後再靠近。',
+       who:[[[yp,...yc].join(','),'分攤時：北'],[[pp,...pc].join(','),'分攤時：南']]},
+      {d:T(196)-T(189.4),n:N.rsac,cap:`往南跳的亞歷山大之一會放月環（拜火聖禮）→ 安全點在它腳下（本圖：${rx>0?'東':'西'}邊）。範圍很窄，開衝刺。`,
+       who:[['*',`衝到${rx>0?'東':'西'}邊那隻的腳下`]]}],
+    vary:['黃／紫、親／子、連線的分配（隨機）',`制導種類（目前：${P.opt==='spread'?'散開':'分攤'}）`,`放月環的那隻（目前：${rx>0?'東':'西'}）`],
+    opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`)]});
+}
+
+/* ---------- 神聖大審判（示意） ---------- */
+function scAJ(){
+  const tl=new TL(), T=t=>r2(t-222);
+  const init={...SOUTH,MT:[0,-8.5],boss:[0,0]};
+  const cell=(x,y,t,d,ghost)=>tl.add({k:'box',t,d,x,y,w:8,h:8,rot:0,ghost});
+  const W1=[[8,0],[-8,8],[0,-8],[-16,-8],[16,8]], W2=[[0,8],[8,-8],[-8,0],[16,0],[-8,-16]], W3=[[8,8],[-8,-8],[0,0],[-16,0],[8,16]];
+  tl.cast(T(222.2),4,N.aj);
+  /* 預兆依序亮起 → 依序爆炸（2 秒間隔） */
+  [[W1,228.8,239.9],[W2,230.8,241.9],[W3,232.8,243.9]].forEach(([W,a,b])=>W.forEach(c=>{cell(c[0],c[1],T(a),T(b)-T(a)-.6,1);cell(c[0],c[1],T(b)-.6,.6)}));
+  tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(7+(i%3)*1),r2(7+Math.floor(i/3)*1)]])),T(235),2.6);
+  tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(7+(i%3)*1),r2(-1+Math.floor(i/3)*1)]])),T(240.6),1.4);
+  tl.cast(T(242.5),3,N.grace); tl.add({k:'c',t:T(244.9),d:.7,x:8,y:0,r:4,share:1});
+  return done({id:'tea-p4-aj',title:N.aj+'・'+N.grace,init,bossDir:0,tl,
+    steps:[
+      {d:T(234.8),n:'看預兆',cap:'場地分成 8 碼的格子，分 3 波亮起、依序爆炸（本圖格子位置為示意）。\n① 看第 1 波亮的格子 → 安全格在它旁邊\n② 排除第 2 波 → 剩下的就是第 3 波的格子',who:[['*','記住 3 波的順序']]},
+      {d:T(240.6)-T(234.8),n:'站第 3 波的格子',cap:'先站在第 3 波會爆的格子等（第 1、2 波都不會打到）。全員站同一點，方便之後一起分攤。',who:[['*','第 3 波的格子']]},
+      {d:T(246)-T(240.6),n:'進第 1 波的格子・'+N.grace,cap:'第 1 波爆完 → 立刻走進相鄰的第 1 波格子「正中央」（只能走相鄰格）。\n接著株連：高傷害分攤，8 人都要進。\n兩次大審判要事先講好走哪一側。',who:[['*','走進第 1 波的格子，分攤']]}],
+    vary:['3 波格子的位置每次隨機（本圖為示意，6 場實戰都是在南側等、往相鄰格移動）']});
+}
+
+/* ---------- 時空干涉・時間牢獄 ---------- */
+function scPrison(){
+  const tl=new TL(), T=t=>r2(t-300);
+  const init={...SOUTH,MT:[0,-8.5],boss:[0,0]};
+  const order=['H1','H2','MT','ST','D1','D2','D3','D4'];
+  tl.cast(T(302.8),5,N.ti);
+  order.forEach((r,i)=>{const p=pol(45+45*i,14),t=T(311.4)+i*5;tl.add({k:'tw',t:t-8,d:8.4,x:p[0],y:p[1],r:3.4,s:String(i+1)});tl.mv(r,t-4,2.4,p)});
+  tl.add({k:'tx',t:T(305),d:6,x:0,y:-4,s:'時間牢獄（狂暴前）'});
+  return done({id:'tea-p4-prison',title:N.ti+'・'+N.prison,init,bossDir:0,tl,
+    steps:[{d:T(312),n:N.ti,cap:'狂暴前：時間牢獄的塔從東北開始順時針一座一座降下，時限內每座都要有人進去。',who:[['*','準備進塔']]},
+           {d:T(352)-T(312),n:'進塔順序',cap:'每座塔 1 人（進去的人會被凍結）。常見順序：補師 → 坦克 → DPS（依隊伍安排）。\n死掉的人要在塔外復活再進自己的塔。',who:[['H1','1 號塔（東北）'],['H2','2 號塔'],['MT','3 號塔'],['ST','4 號塔'],['D1,D2,D3,D4','5～8 號塔']]}],
+    vary:['進塔順序依隊伍安排（本圖為常見例）']});
+}
+
+function build(opts){
+  const g=id=>opts[id]||{};
+  const SC={};
+  SC['tea-p4-fw']=scFW(g('tea-p4-fw'));
+  SC['tea-p4-alpha']=scAlpha(g('tea-p4-alpha'));
+  SC['tea-p4-punish']=scPunish();
+  SC['tea-p4-beta']=scBeta(g('tea-p4-beta'));
+  SC['tea-p4-aj']=scAJ();
+  SC['tea-p4-prison']=scPrison();
+  return SC;
+}
+const ROWS=[
+ {id:'tea-p4-fw',t:9.1,n:N.fw,sc:'tea-p4-fw',st:1},
+ {id:'tea-p4-cmd',t:16.1,n:'命令・強制移動',sc:'tea-p4-fw',st:2},
+ {id:'tea-p4-cmd2',t:26.3,n:'第 2 段命令',sc:'tea-p4-fw',st:3},
+ {id:'tea-p4-optical',t:36.5,n:N.optical+' 1',sc:'tea-p4-fw',st:4},
+ {id:'tea-p4-optical-2',t:42.7,n:N.optical+' 2',sc:'tea-p4-fw',st:5},
+ {id:'tea-p4-fate-a',t:57.6,n:N.fa,sc:'tea-p4-alpha',st:1},
+ {id:'tea-p4-cal-a',t:82.6,n:N.ca+'（安全點）',sc:'tea-p4-alpha',st:2},
+ {id:'tea-p4-cal-a-hit',t:92.8,n:'罰・十字',sc:'tea-p4-alpha',st:3},
+ {id:'tea-p4-punish-1',t:108,n:N.ocp+'・'+N.op,tag:'tank',sc:'tea-p4-punish',st:0},
+ {id:'tea-p4-fate-b',t:132.3,n:N.fb,sc:'tea-p4-beta',st:1},
+ {id:'tea-p4-cal-b',t:170.3,n:N.cb+'（起點）',sc:'tea-p4-beta',st:2},
+ {id:'tea-p4-jjump',t:182.5,n:N.jjump,sc:'tea-p4-beta',st:3},
+ {id:'tea-p4-optical-b',t:186.5,n:N.optical,sc:'tea-p4-beta',st:4},
+ {id:'tea-p4-radiant',t:193.5,n:N.rsac,sc:'tea-p4-beta',st:5},
+ {id:'tea-p4-punish-2',t:206.8,n:N.ocp+'・'+N.op,tag:'tank',sc:'tea-p4-punish',st:0},
+ {id:'tea-p4-aj',t:226.2,n:N.aj,sc:'tea-p4-aj',st:0},
+ {id:'tea-p4-grace',t:242.5,n:N.grace,tag:'stack',sc:'tea-p4-aj',st:2},
+ {id:'tea-p4-punish-3',t:252.6,n:N.ocp+'・'+N.op,tag:'tank',sc:'tea-p4-punish',st:0},
+ {id:'tea-p4-aj-2',t:271.7,n:N.aj+'（第 2 次）',sc:'tea-p4-aj',st:0},
+ {id:'tea-p4-grace-2',t:287.9,n:N.grace,tag:'stack',sc:'tea-p4-aj',st:2},
+ {id:'tea-p4-prison',t:302.8,n:N.ti+'・'+N.prison,tag:'enrage',sc:'tea-p4-prison',st:0},
+];
+UWU.register({order:4,key:'perfect',label:'P4 完美亞歷山大',build,rows:ROWS,defaultRow:'tea-p4-fw'});
+})();
