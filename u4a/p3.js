@@ -17,18 +17,14 @@ const mir=p=>[-p[0],p[1]];
 const DB={near:['接近','#3aa860'],far:['禁止','#3a8ee0'],agg:['加重罪','#d04040'],none:['無','muted']};
 
 /* ---------- 時間停止（腦死法） ---------- */
-const STASIS_SETS={
-  log:{near:['MT','D4'],far:['ST','D2'],agg:['H1','D3'],none:['H2','D1']},
-  b:{near:['H1','D1'],far:['MT','D3'],agg:['ST','D2'],none:['H2','D4']},
-  c:{near:['ST','D3'],far:['H2','D4'],agg:['MT','D1'],none:['H1','D2']}};
 function scStasis(o={}){
-  const bjL=o.bj!=='r', S=STASIS_SETS[o.set||'log'], tl=new TL(), T=t=>r2(t-486);
+  const set=o.set!=null?+o.set:1; const S=window.TEA_PRESETS.st[set], bjL=S.bj!=='r', tl=new TL(), T=t=>r2(t-486);
   const M=p=>bjL?p:mir(p);
   const init=Object.fromEntries(R8.map((k,i)=>[k,pol(i*45,1.4)]));
   tl.actor(AL(0,-12,{dir:180,show:[T(491),T(510)]}));
   tl.actor(BJ(...M([-6,0]),{dir:bjL?90:270,show:[T(496),T(510)]})); tl.actor(CC(...M([6,0]),{dir:bjL?270:90,show:[T(496),T(510)]}));
   tl.cast(T(492),8,N.stasis,'至尊亞歷山大');
-  for(const k in S) for(const r of S[k]) tl.add({k:'badge',on:r,s:DB[k][0],t:T(492.4),d:T(503.1)-T(492.4),col:DB[k][1]});
+  for(const k in DB) for(const r of S[k]) tl.add({k:'badge',on:r,s:DB[k][0],t:T(492.4),d:T(503.1)-T(492.4),col:DB[k][1]});
   /* 站位（亞歷山大在北；BJ 在左的情況） */
   const POS={};
   POS[S.none[0]]=[-6.1,-2]; POS[S.none[1]]=[-6.1,1.7];
@@ -65,16 +61,13 @@ function scStasis(o={}){
       {d:T(521.5)-T(509),n:'亞歷山大回中',cap:'亞歷山大到場中可以選中。ST 拉仇恨準備吃神罰射線，其他人到南側。',who:[['ST','亞歷山大北側'],['MT','東側待命'],['*','南側']]},
       {d:T(530)-T(521.5),n:N.heat+'・'+N.spear,cap:'神罰射線（仇恨目標的大圓）＋神聖火焰 3 次（大扇形）→ ST 開無敵一起吃，MT 之後挑釁回來。',who:[['ST','無敵吃完'],['MT','之後挑釁'],['*','南側']]}],
     vary:[`正義號在左或右（目前：${left}在左）`,'debuff 的分配（隨機）'],
-    opts:[{id:'bj',label:'正義號',val:bjL?'l':'r',options:[['l','在左（西）'],['r','在右（東）']]},
-          {id:'set',label:'debuff',val:o.set||'log',options:[['log','示例 1（實戰紀錄）'],['b','示例 2'],['c','示例 3']]}]});
+    opts:[{id:'set',label:'實戰紀錄',val:String(set),options:window.TEA_PRESETS.st.map((x,i)=>[String(i),`${x.tag}（正義號在${x.bj==='r'?'右':'左'}）`])}]});
 }
 
 /* ---------- 時空潛行陣列 ---------- */
-const INC_SETS={
-  log:{orb:['ST','D1','MT','H1'],cry:['H2','D2','D3','D4'],far:['MT','D1'],agg:['D2','D3'],shared:'D4'},
-  b:{orb:['MT','D2','ST','H2'],cry:['H1','D1','D3','D4'],far:['ST','D3'],agg:['D1','D4'],shared:'D2'}};
 function scInception(o={}){
-  const g=o.al==='s'?180:0, S=INC_SETS[o.set||'log'], hd={w:0,n:90,e:180,s:270}[o.end||'w'], tl=new TL(), T=t=>r2(t-531);
+  const set=o.set!=null?+o.set:1; const S0=window.TEA_PRESETS.inc[set], g=S0.al==='s'?180:0, eAbs=(S0.end+(g?0:180))%360, tl=new TL(), T=t=>r2(t-531);
+  const S={...S0,cry:R8.filter(r=>!S0.orb.includes(r))};
   const Q=p=>rotP(p,g);
   const init={MT:[0,-7.5],ST:[0,-6.5],H1:[-1,8],H2:[1,8],D1:[-2,7],D2:[2,7],D3:[-1,9.5],D4:[1,9.5]};
   tl.actor(AL(0,0,{dir:0,show:[0,T(541)]}));
@@ -97,7 +90,7 @@ function scInception(o={}){
   S.cry.forEach((r,i)=>tl.actor({id:'cry'+i,x:Q(CP[i])[0],y:Q(CP[i])[1],r:1,col:'#9ad0ff',n:'結晶',show:[T(558.2),T(586)]}));
   S.cry.forEach((r,i)=>tl.mv(r,T(558.4),2.6,Q([[-1,-17],[1,-17.5],[-2,-16],[2,-16]][i])));
   /* 真心：從南往北穿過結晶，之後飄到亞歷山大要出現的位置 */
-  const end=rotP([-20,8],hd);
+  const end=pol(eAbs,21.5);
   tl.actor({id:'heart',kind:'orb',x:Q([0,21])[0],y:Q([0,21])[1],r:1.6,col:'#ff7fb0',n:N.heart,show:[T(551),T(588)]});
   tl.mv('heart',T(558.5),4,Q([0,9])); tl.mv('heart',T(583),3,end);
   /* 噴火 3 下：MT・ST・北邊的隊友 */
@@ -110,15 +103,14 @@ function scInception(o={}){
   for(const r of S.agg) tl.add({k:'badge',on:r,s:'加重罪',t:T(576.3),d:T(589.1)-T(576.3),col:'#d04040'});
   tl.add({k:'badge',on:S.shared,s:'集團罪',t:T(576.3),d:T(589.1)-T(576.3),col:'#d4a000'});
   const nine=['MT','ST',S.shared], three=R8.filter(k=>!nine.includes(k));
-  const L=rotP([0,18],hd), Rr=rotP([0,-18],hd);
+  const L=pol(eAbs-90,18), Rr=pol(eAbs+90,18);
   nine.forEach((r,i)=>tl.mv(r,T(582)+i*.2,3,[r2(L[0]+(i-1)*1.2),r2(L[1])]));
   three.forEach((r,i)=>tl.mv(r,T(582)+i*.2,3,[r2(Rr[0]+(i-2)*1.2),r2(Rr[1])]));
   tl.add({k:'te',a:S.far[0],b:S.far[1],t:T(578),d:T(589.1)-T(578),col:'#3a8ee0'});
   tl.add({k:'c',t:T(588.4),d:.8,on:S.shared,r:3.5,share:1,col:'#d4a000'});
-  tl.actor(AL(...end,{id:'alE',dir:(hd+90)%360,show:[T(588),T(593)]}));
-  const hv=rotP([0,1],hd);
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:hd});
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:(hd+90)%360});
+  tl.actor(AL(...end,{id:'alE',dir:(eAbs+180)%360,show:[T(588),T(593)]}));
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:eAbs});
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:(eAbs+90)%360});
   /* 十字聖禮後：巡航在中央、正義號在西；3 刀＝H1・H2・禁止 DPS；ST 東牆吃超級跳躍 */
   const blueD=S.far.find(r=>r[0]==='D');
   tl.actor(CC(0,0,{dir:0,show:[T(592),T(599)]}));
@@ -138,16 +130,13 @@ function scInception(o={}){
        who:[['MT,ST,'+S.shared,'9 點方向（集團罪分攤）'],[three.join(','),'3 點方向']]},
       {d:T(600)-T(589.4),n:N.sword+'・'+N.jump,cap:`巡航出現在場中、正義號在西。\n${'H1'} 北・${'H2'} 南・${blueD}（禁止 DPS）西 → 吃 3 刀。\nST 到東邊牆邊吃超級跳躍（跳最遠的人），其他人在巡航和東牆之間。`,
        who:[['H1','巡航北側'],['H2','巡航南側'],[blueD,'巡航西側'],['ST','東牆：超級跳躍'],['*','巡航和東牆之間']]}],
-    vary:[`亞歷山大出現在北或南（目前：${g?'南':'北'}）`,`真心終點（亞歷山大出現）的方向（目前：${{w:'西',n:'北',e:'東',s:'南'}[o.end||'w']}）`,'綠球・結晶・debuff 的分配（隨機）'],
-    opts:[{id:'al',label:'亞歷山大',val:g?'s':'n',options:[['n','北'],['s','南']]},
-          {id:'end',label:'真心終點',val:o.end||'w',options:[['w','西'],['n','北'],['e','東'],['s','南']]},
-          {id:'set',label:'分配',val:o.set||'log',options:[['log','示例 1（實戰紀錄）'],['b','示例 2']]}]});
+    vary:[`亞歷山大出現在北或南（目前：${g?'南':'北'}；6 場裡 5 場在南）`,`真心終點＝亞歷山大再出現的位置（目前：${['北','北北東','東北','東北東','東','東南東','東南','南南東','南','南南西','西南','西南西','西','西北西','西北','北北西'][Math.round(eAbs/22.5)%16]}）`,'綠球・結晶・debuff 的分配（隨機）'],
+    opts:[{id:'set',label:'實戰紀錄',val:String(set),options:window.TEA_PRESETS.inc.map((x,i)=>[String(i),`${x.tag}（亞歷山大在${x.al==='s'?'南':'北'}）`])}]});
 }
 
 /* ---------- 次元斷絕陣列（34 固定） ---------- */
-const WH_SETS={log:{D2:1,D1:2,D3:3,D4:4,H1:5,H2:6,MT:7,ST:8},b:{MT:1,ST:2,H1:3,H2:4,D1:5,D2:6,D3:7,D4:8},c:{D3:1,H2:2,MT:3,D1:4,ST:5,D4:6,H1:7,D2:8}};
 function scWormhole(o={}){
-  const bjNW=o.bj!=='ne', ns=WH_SETS[o.nums||'log'], tl=new TL(), T=t=>r2(t-623);
+  const set=o.set!=null?+o.set:1; const W=window.TEA_PRESETS.wh[set], bjNW=W.bj!=='ne', ns=W.nums, tl=new TL(), T=t=>r2(t-623);
   const num=Object.fromEntries(Object.entries(ns).map(([k,v])=>[v,k]));
   const NW=[-12.8,-13.4],NE=[12.6,-13.4],SW=[-12.7,12.8],SE=[12.5,12.5];
   const VW=[-16.5,-1],VE=[16.5,1];
@@ -213,8 +202,7 @@ function scWormhole(o={}){
       {d:T(682)-T(673),n:N.enum,cap:'計數：被點的 2 人各自的圈要剛好 3 人。\n北＝兩坦＋D1、南＝兩補＋D4，D2・D3 在圈外（被點到時依隊伍規則替換）。',who:[['MT,ST,D1','北圈'],['H1,H2,D4','南圈'],['D2,D3','圈外']]},
       {d:T(694)-T(682),n:N.holy+' ×2',cap:'百萬神聖 2 連（全體）→ 第 1 發前就把 15 秒的減傷開好，才能蓋到第 2 發。',who:[['*','開減傷']]}],
     vary:[`正義號在西北或東北（目前：${bjNW?'西北 → 跳 4 號、1 號引導末世宣言':'東北 → 跳 3 號、2 號引導末世宣言'}）`,'號碼分配（隨機）'],
-    opts:[{id:'bj',label:'正義號',val:bjNW?'nw':'ne',options:[['nw','西北'],['ne','東北']]},
-          {id:'nums',label:'號碼',val:o.nums||'log',options:[['log','示例 1（實戰紀錄）'],['b','示例 2'],['c','示例 3']]}]});
+    opts:[{id:'set',label:'實戰紀錄',val:String(set),options:window.TEA_PRESETS.wh.map((x,i)=>[String(i),`${x.tag}（正義號在${x.bj==='nw'?'西北':'東北'}）`])}]});
 }
 
 function scSummon(){

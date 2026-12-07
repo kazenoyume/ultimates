@@ -149,12 +149,9 @@ function scBurn(o={},prev){
 /* ================= 限制器減檔（麻將 1211） ================= */
 /* 起點 S0：第 1 發的其中一點。南北→北、東西→東、斜向→北半邊。砲順時針每 45° 前進。 */
 const HAWK_T=[200.0,202.2,204.4,206.6,208.8,211.0,213.2,215.5,217.7,219.9]; /* 第 5・10 發在場中 */
-const NUMSETS={
-  log:{MT:1,D3:2,D2:3,D1:4,ST:5,H2:6,H1:7,D4:8},
-  a:{D1:1,D2:2,H1:3,H2:4,MT:5,ST:6,D3:7,D4:8},
-  b:{H2:1,MT:2,D4:3,ST:4,D3:5,H1:6,D2:7,D1:8}};
+const LCP=()=>window.TEA_PRESETS.lc;
 function scLC(o={}){
-  const S0={n:0,e:90,ne:45,nw:315}[o.start||'e'], ns=NUMSETS[o.nums||'log'], tl=new TL();
+  const set=o.set!=null?+o.set:1, PR=LCP()[set], start=PR.start, S0={n:0,e:90,ne:45,nw:315}[start], ns=PR.nums, tl=new TL();
   const T=t=>r2(t-196.5); /* 場景時間 0 = cactbot 196.5 */
   const num=Object.fromEntries(Object.entries(ns).map(([k,v])=>[v,k]));
   const P=(deg,r)=>pol(deg,r);
@@ -204,7 +201,7 @@ function scLC(o={}){
   const who=k=>R8.filter(r=>ns[r]===k)[0];
   const sc=finalize({id:'tea-lc',title:N.lc+'（麻將 1211）',init,tl,noBoss:1,
     steps:[
-      {d:T(200.2),n:'點名・起點',cap:'頭上出現 1～8 號（奇數藍色＝阿爾法之劍，偶數紅色＝衝鋒）。\n數字之後會消失，要記住自己的號碼。\n第 1 發鷹式破壞砲在外圈對角兩點 → 依第 1 發決定起點：'+SN[o.start||'e']+'。\n全員先在場中等，第 1 發炸完就進起點。',
+      {d:T(200.2),n:'點名・起點',cap:'頭上出現 1～8 號（奇數藍色＝阿爾法之劍，偶數紅色＝衝鋒）。\n數字之後會消失，要記住自己的號碼。\n第 1 發鷹式破壞砲在外圈對角兩點 → 依第 1 發決定起點：'+SN[start]+'。\n全員先在場中等，第 1 發炸完就進起點。',
        who:[['*','記住號碼，第 1 發後進起點']]},
       {d:T(207)-T(200.2),n:'跟著砲前進',cap:'砲每 2.2 秒順時針前進 45°，大隊沿中圈（燈泡那圈）跟在砲後面走。\n第 5 發打場中 → 不要往內切。\n1211：1・2 號在起點再過 1 格、3・4 號再過 2 格、5・6 號再過 1 格、7・8 號再過 1 格處理。',
        who:[['*','跟著砲走中圈']]},
@@ -217,9 +214,8 @@ function scLC(o={}){
       {d:T(223.4)-T(219),n:'7・8 號',cap:`再過 1 格（${who(7)}・${who(8)}）。\n其他人停在第 8 發炸過的位置，不要超過第 9 發。`,
        who:[[who(7),'外圈吃劍'],[who(8),'內側吃衝鋒'],['*','原地等']]},
       {d:3.6,n:N.jkick,cap:'殘暴正義號登場，全體攻擊（正義飛踢）→ 開減傷。',who:[['*','集合，開減傷']]}],
-    vary:[`第 1 發的方向（目前：${SN[o.start||'e']}）`,'號碼分配（隨機）'],
-    opts:[{id:'start',label:'第 1 發',val:o.start||'e',options:[['e','東西'],['n','南北'],['ne','東北・西南'],['nw','西北・東南']]},
-          {id:'nums',label:'號碼',val:o.nums||'log',options:[['log','示例 1（MT 1 號）'],['a','示例 2（D1 1 號）'],['b','示例 3（H2 1 號）']]}]});
+    vary:[`第 1 發的方向（目前：${SN[start]}）。6 場實戰都是順時針`,'號碼分配（隨機）'],
+    opts:[{id:'set',label:'實戰紀錄',val:String(set),options:LCP().map((x,i)=>[String(i),`${x.tag}（${SN[x.start].split(' → ')[0]}）`])}]});
   return sc;
 }
 
