@@ -77,8 +77,8 @@ function scSplit(o={}){
   /* 萬變水波：有預兆 36.7（10.7）、沒預兆 38.7（12.7） */
   const bait={n:'D3',e:'H1',w:'D4'};
   for(const k in POOLS){const p=POOLS[k];
-    tl.add({k:'v',t:9.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:30,r:30});
-    tl.add({k:'v',t:11.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:30,r:30,ghost:1});}
+    tl.add({k:'v',t:9.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:25,r:13});
+    tl.add({k:'v',t:11.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:25,r:16,ghost:1});}
   tl.mv('H1',11,1.5,[13.2,12.4]); tl.mv('D4',11,1.5,[-13.4,12.4]);
   tl.walk('D3',10.8,3.6,[[0,0],[0,12.9]]);
   /* 雙死刑 37.7（11.7） */
