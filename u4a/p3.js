@@ -248,5 +248,5 @@ const ROWS=[
  {id:'tea-p3-holy',t:at(682.9),n:N.holy+'（2 連）',tag:'raid',sc:'tea-p3-wormhole',st:8},
  {id:'tea-p3-summon',t:at(699.4),n:N.summon+'（三體）',sc:'tea-p3-summon',st:0},
 ];
-UWU.register({order:3,key:'prime',label:'P3 至尊亞歷山大',build,rows:ROWS,defaultRow:'tea-p3-stasis'});
+UWU.register({floor:'gear',order:3,key:'prime',label:'P3 至尊亞歷山大',build,rows:ROWS,defaultRow:'tea-p3-stasis'});
 })();

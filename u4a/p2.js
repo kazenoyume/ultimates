@@ -329,5 +329,5 @@ const ROWS=[
  {id:'tea-p2-jump',t:at(382.1),n:N.jump+'・'+N.apoc,sc:'tea-p2-end',st:2},
  {id:'tea-p2-kill',t:at(403.1),n:N.whirl+'・同時擊倒',tag:'enrage',sc:'tea-p2-end',st:3,note:'死刑判決 3:38／黑暗命運 3:48'},
 ];
-UWU.register({order:2,key:'bjcc',label:'P2 正義號・巡航',build,rows:ROWS,defaultRow:'tea-p2-nisi'});
+UWU.register({floor:'wheel',order:2,key:'bjcc',label:'P2 正義號・巡航',build,rows:ROWS,defaultRow:'tea-p2-nisi'});
 })();

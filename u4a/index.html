@@ -105,6 +105,7 @@ footer a{color:var(--accent)}
 /* SVG */
 .ar-floor{fill:var(--floor);stroke:var(--floor-edge);stroke-width:.25}
 .ar-grid{stroke:var(--floor-line);stroke-width:.08;fill:none}
+.ar-fillg{fill:var(--floor);stroke:var(--floor-line);stroke-width:.08}
 .wm text{font:700 1.3px var(--font-mono);text-anchor:middle;dominant-baseline:central}
 .p circle{stroke:var(--panel);stroke-width:.18}
 .p text{font:700 .78px var(--font-mono);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -170,6 +171,7 @@ footer a{color:var(--accent)}
 </div>
 
 <script src="core.js"></script>
+<script src="floors.js"></script>
 <script src="presets.js"></script>
 <script src="p1.js"></script>
 <script src="p2.js"></script>
@@ -188,10 +190,11 @@ const $=id=>document.getElementById(id);
 const esc=U.esc;
 const fmt=t=>t==null?'':`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 
-function drawStatic(){
+function drawStatic(floor){
   let h='<circle class="ar-floor" r="20"/>';
-  for(const r of [5,10,15]) h+=`<circle class="ar-grid" r="${r}"/>`;
-  h+='<line class="ar-grid" x1="-20" y1="0" x2="20" y2="0"/><line class="ar-grid" x1="0" y1="-20" x2="0" y2="20"/>';
+  const F=window.TEA_FLOORS&&window.TEA_FLOORS[floor];
+  if(F) h+=F(); else{for(const r of [5,10,15]) h+=`<circle class="ar-grid" r="${r}"/>`;
+  h+='<line class="ar-grid" x1="-20" y1="0" x2="20" y2="0"/><line class="ar-grid" x1="0" y1="-20" x2="0" y2="20"/>';}
   h+='<text class="lbl" x="0" y="-22.6" style="font-size:1.1px;fill:var(--muted)">北</text>';
   for(const w of WMK) h+=`<g class="wm" transform="translate(${w.x} ${w.y})">`+(w.sq?`<rect x="-1.05" y="-1.05" width="2.1" height="2.1" rx=".2" fill="${w.c}" fill-opacity=".18" stroke="${w.c}" stroke-width=".18"/>`:`<circle r="1.15" fill="${w.c}" fill-opacity=".18" stroke="${w.c}" stroke-width=".18"/>`)+`<text fill="${w.c}">${w.k}</text></g>`;
   $('static').innerHTML=h;
@@ -214,7 +217,7 @@ function buildRoles(){
 }
 function setPhase(ph){
   if(state.ph===ph) return;
-  state.ph=ph; state.SC=ph.build(state.opts);
+  state.ph=ph; state.SC=ph.build(state.opts); drawStatic(ph.floor);
   $('phases').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.key===ph.key)));
   const list=$('list');let h='',last=null;
   for(const r of ph.rows){

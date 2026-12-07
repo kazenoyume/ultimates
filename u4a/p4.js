@@ -261,5 +261,5 @@ const ROWS=[
  {id:'tea-p4-grace-2',t:287.9,n:N.grace,tag:'stack',sc:'tea-p4-aj',st:2},
  {id:'tea-p4-prison',t:302.8,n:N.ti+'・'+N.prison,tag:'enrage',sc:'tea-p4-prison',st:0},
 ];
-UWU.register({order:4,key:'perfect',label:'P4 完美亞歷山大',build,rows:ROWS,defaultRow:'tea-p4-fw'});
+UWU.register({floor:'seven',order:4,key:'perfect',label:'P4 完美亞歷山大',build,rows:ROWS,defaultRow:'tea-p4-fw'});
 })();

@@ -162,7 +162,7 @@ function scLC(o={}){
   HAWK_T.forEach((t,i)=>{
     if(i===4||i===9){tl.add({k:'c',t:T(t)-1.6,d:1.6,x:0,y:0,r:10});return}
     const a=S0+45*(i<4?i:i-1);
-    for(const b of [a,a+180]){const c=P(b,13);tl.add({k:'c',t:T(t)-1.6,d:1.6,x:c[0],y:c[1],r:8.5})}
+    for(const b of [a,a+180]){const c=P(b,14);tl.add({k:'c',t:T(t)-1.6,d:1.6,x:c[0],y:c[1],r:10})}
   });
   /* 大隊（尚未輪到的人）：起點前 → 跟著砲順時針 */
   const party=[[200.3,S0],[202.5,S0+45],[204.7,S0+90],[206.9,S0+135],[211.3,S0+180],[213.5,S0+225],[215.8,S0+270]];
@@ -259,5 +259,5 @@ const ROWS=[
  {id:'tea-lc-78',t:fmtLC(221.4),n:'7・8 號',sc:'tea-lc',st:5,grp:'限制器減檔（轉場後計時）'},
  {id:'tea-jkick',t:fmtLC(226.1),n:N.jkick,tag:'raid',sc:'tea-lc',st:6,grp:'限制器減檔（轉場後計時）'},
 ];
-UWU.register({order:1,key:'liquid',label:'P1 活水・麻將',build,rows:ROWS,defaultRow:'tea-cascade'});
+UWU.register({floor:'wheel',order:1,key:'liquid',label:'P1 活水・麻將',build,rows:ROWS,defaultRow:'tea-cascade'});
 })();
