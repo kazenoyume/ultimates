@@ -161,24 +161,56 @@ function scBeta(o={}){
     opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`)]});
 }
 
-/* ---------- 神聖大審判（示意） ---------- */
-function scAJ(){
-  const tl=new TL(), T=t=>r2(t-222);
+/* ---------- 神聖大審判（萌神神「3 穿 1」） ---------- */
+/* 3 種範圍（8 碼格點上的圓），每次 3 種各出現一次、順序隨機 */
+const AJP={1:[[-16,-16],[16,-16],[-16,16],[16,16],[-8,0],[0,0],[8,0],[8,-8],[-8,8]],
+           2:[[0,-16],[-16,-8],[-8,-8],[16,0],[-16,8],[0,8],[-8,16],[8,16]],
+           3:[[-8,-16],[8,-16],[16,-8],[0,-8],[-16,0],[8,8],[16,8],[0,16]]};
+/* 中場右下 4 點各自會被哪一種打到 */
+const FOCUS=[[[0,0],1],[[8,0],1],[[0,8],2],[[8,8],3]];
+const AJORD=['123','132','213','231','312','321'];
+function ajRoute(ord){
+  const w1=+ord[0], w3=+ord[2];
+  for(const [s,ps] of FOCUS) if(ps===w3) for(const [e,pe] of FOCUS) if(pe===w1&&Math.abs(s[0]-e[0])+Math.abs(s[1]-e[1])===8) return {start:s,end:e};
+}
+function scAJ(o={}){
+  const ord=AJORD.includes(o.ord)?o.ord:'123', tl=new TL(), T=t=>r2(t-222);
   const init={...SOUTH,MT:[0,-8.5],boss:[0,0]};
-  const cell=(x,y,t,d,ghost)=>tl.add({k:'box',t,d,x,y,w:8,h:8,rot:0,ghost});
-  const W1=[[8,0],[-8,8],[0,-8],[-16,-8],[16,8]], W2=[[0,8],[8,-8],[-8,0],[16,0],[-8,-16]], W3=[[8,8],[-8,-8],[0,0],[-16,0],[8,16]];
+  const {start,end}=ajRoute(ord);
   tl.cast(T(222.2),4,N.aj);
-  /* 預兆依序亮起 → 依序爆炸（2 秒間隔） */
-  [[W1,228.8,239.9],[W2,230.8,241.9],[W3,232.8,243.9]].forEach(([W,a,b])=>W.forEach(c=>{cell(c[0],c[1],T(a),T(b)-T(a)-.6,1);cell(c[0],c[1],T(b)-.6,.6)}));
-  tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(7+(i%3)*1),r2(7+Math.floor(i/3)*1)]])),T(235),2.6);
-  tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(7+(i%3)*1),r2(-1+Math.floor(i/3)*1)]])),T(240.6),1.4);
-  tl.cast(T(242.5),3,N.grace); tl.add({k:'c',t:T(244.9),d:.7,x:8,y:0,r:4,share:1});
+  /* 預兆 231.9／233.9／235.9 → 爆炸 239.9／241.9／243.9 */
+  const WC=['#e04848','#e0901a','#c9b000'];
+  [...ord].forEach((pid,k)=>{const a=231.9+2*k,b=239.9+2*k;
+    for(const c of AJP[pid]){
+      tl.add({k:'c',t:T(a),d:1.9,x:c[0],y:c[1],r:7,col:WC[k]});
+      tl.add({k:'tx',t:T(a),d:1.9,x:c[0],y:c[1],s:String(k+1),size:.8});
+      tl.add({k:'c',t:T(b)-.7,d:.7,x:c[0],y:c[1],r:7,col:WC[k]});
+      tl.add({k:'tx',t:T(b)-.7,d:.7,x:c[0],y:c[1],s:String(k+1),size:.8});
+    }
+    tl.add({k:'tx',t:T(a),d:1.9,x:0,y:-19.5,s:`預兆 第 ${k+1} 波＝範圍 ${pid}`,size:.9});
+    tl.add({k:'tx',t:T(b)-.7,d:.7,x:0,y:-19.5,s:`第 ${k+1} 波爆炸`,size:.9})});
+  /* 3 穿 1 的關注區（中場右下 4 點） */
+  tl.add({k:'box',t:T(236),d:T(244)-T(236),x:4,y:4,w:16,h:16,rot:0,ghost:1,col:'accent'});
+  const gather=Object.fromEntries(R8.map((r,i)=>[r,[r2(-1.5+(i%4)*1),r2(5.8+Math.floor(i/4)*1.1)]]));
+  tl.each(gather,T(226),2.4);
+  const at=(p,t,d)=>tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(p[0]-1+(i%3)*1),r2(p[1]-1+Math.floor(i/3)*1)]])),t,d);
+  at(start,T(236.4),2.2);
+  tl.add({k:'tx',t:T(236.4),d:T(240.2)-T(236.4),x:start[0]+(start[0]>end[0]?4.5:start[0]<end[0]?-4.5:0),y:start[1]+(start[1]>end[1]?4:start[1]<end[1]?-4:0),s:'② 起點',size:.8});
+  tl.add({k:'tx',t:T(236.4),d:T(241.4)-T(236.4),x:end[0]+(end[0]>start[0]?4.5:end[0]<start[0]?-4.5:0),y:end[1]+(end[1]>start[1]?4:end[1]<start[1]?-4:0),s:'① 終點',size:.8});
+  at(end,T(240.2),1.2);
+  tl.cast(T(243),3,N.grace); tl.add({k:'c',t:T(245.4),d:.7,x:end[0],y:end[1],r:4,share:1});
+  const dir=(a,b)=>b[0]>a[0]?'右':b[0]<a[0]?'左':b[1]<a[1]?'上':'下';
+  const ORDN=ord.split('').join('→');
   return done({id:'tea-p4-aj',title:N.aj+'・'+N.grace,init,bossDir:0,tl,
     steps:[
-      {d:T(234.8),n:'看預兆',cap:'場地分成 8 碼的格子，分 3 波亮起、依序爆炸（本圖格子位置為示意）。\n① 看第 1 波亮的格子 → 安全格在它旁邊\n② 排除第 2 波 → 剩下的就是第 3 波的格子',who:[['*','記住 3 波的順序']]},
-      {d:T(240.6)-T(234.8),n:'站第 3 波的格子',cap:'先站在第 3 波會爆的格子等（第 1、2 波都不會打到）。全員站同一點，方便之後一起分攤。',who:[['*','第 3 波的格子']]},
-      {d:T(246)-T(240.6),n:'進第 1 波的格子・'+N.grace,cap:'第 1 波爆完 → 立刻走進相鄰的第 1 波格子「正中央」（只能走相鄰格）。\n接著株連：高傷害分攤，8 人都要進。\n兩次大審判要事先講好走哪一側。',who:[['*','走進第 1 波的格子，分攤']]}],
-    vary:['3 波格子的位置每次隨機（本圖為示意，6 場實戰都是在南側等、往相鄰格移動）']});
+      {d:T(236.4),n:'集合・看預兆',cap:`讀條完在王的南側集合。之後 3 波範圍依序亮起（範圍 1・2・3 各一次，順序隨機，共 6 種）。\n本圖：範圍 ${ORDN}。\n只看中場右下角 4 個點：左上只被範圍 1、右上也是範圍 1、左下是範圍 2、右下是範圍 3。`,
+       who:[['*','南側集合，看 3 波的順序']]},
+      {d:T(240.2)-T(236.4),n:'站「3 穿 1」起點',cap:`起點＝最後才炸的點（第 3 波）；終點＝最先炸的點（第 1 波），兩點相鄰。\n第 3 波預兆亮完就全員移到起點等。\n本圖：起點在終點的${dir(end,start)}側。`,
+       who:[['*','移到起點（第 3 波的點）']]},
+      {d:T(247)-T(240.2),n:'走進終點・'+N.grace,cap:'第 1 波一炸完，全員從起點走進終點（第 1 波剛炸過的點）。之後第 2、3 波都打不到。\n接著株連：8 人分攤，開減傷。\n簡記：最先炸的是終點，記下來；最後炸的是起點，直接走過去。',
+       who:[['*','走進終點，分攤株連']]}],
+    vary:[`3 波的順序（目前：範圍 ${ORDN}）`],
+    opts:[{id:'ord',label:'波次順序',val:ord,options:AJORD.map((x,i)=>[x,`情形 ${i+1}：範圍 ${x.split('').join('→')}`])}]});
 }
 
 /* ---------- 時空干涉・時間牢獄 ---------- */
@@ -202,7 +234,7 @@ function build(opts){
   SC['tea-p4-alpha']=scAlpha(g('tea-p4-alpha'));
   SC['tea-p4-punish']=scPunish();
   SC['tea-p4-beta']=scBeta(g('tea-p4-beta'));
-  SC['tea-p4-aj']=scAJ();
+  SC['tea-p4-aj']=scAJ(g('tea-p4-aj'));
   SC['tea-p4-prison']=scPrison();
   return SC;
 }
