@@ -41,7 +41,7 @@ function scStasis(o={}){
   /* 判定與 3 刀＋2 火 */
   tl.add({k:'te',a:S.near[0],b:S.near[1],t:T(493),d:T(503.1)-T(493),col:'green'});
   tl.add({k:'te',a:S.far[0],b:S.far[1],t:T(493),d:T(503.1)-T(493),col:'#3a8ee0'});
-  for(const r of S.agg) tl.add({k:'c',t:T(502.4),d:.7,on:r,r:1.6});
+  for(const r of S.agg) tl.add({k:'c',t:T(502.4),d:.7,on:r,r:.9,self:1});   /* 加重罪只打自己（實戰旁邊 1 碼內有人也沒被打到） */
   const swords=[S.near[0],S.near[1],farIn], flares=[S.none[0],S.none[1]];
   [505.1,506.1,507.2].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',to:swords[i],arc:90,r:12}));
   [505.2,507.4].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:flares[i],arc:90,r:12,col:'#d4582a'}));
@@ -86,10 +86,12 @@ function scInception(o={}){
   S.orb.forEach((r,i)=>{const p=Q(OP[i]),s=[r2(-p[0]*1.15),r2(-p[1]*1.15)];
     tl.actor({id:'orb'+i,kind:'orb',x:s[0],y:s[1],r:1.4,col:'#4fd18b',show:[T(552),T(561)+i*.6]});
     tl.add({k:'te',a:'orb'+i,b:r,t:T(552),d:T(561)+i*.6-T(552),col:'green'});
-    tl.mv('orb'+i,T(554),T(560.5)+i*.6-T(554),[r2(p[0]*.82),r2(p[1]*.82)]);
-    tl.add({k:'pool',t:T(561)+i*.6,d:T(586)-T(561),x:r2(p[0]*.82),y:r2(p[1]*.82),r:3,col:'#4fd18b'})});
+    /* 綠球在拉線的人身上爆開（選實戰時用那個人當下的實際位置） */
+    const bp=TEA_kfAt('tea-p3-inception',set,r,T(560.5)+i*.6)||[r2(p[0]*.82),r2(p[1]*.82)];
+    tl.mv('orb'+i,T(554),T(560.5)+i*.6-T(554),bp);
+    tl.add({k:'pool',t:T(561)+i*.6,d:T(586)-T(561),x:bp[0],y:bp[1],r:3,col:'#4fd18b',safe:1})});   /* 綠圈對玩家無害，只有真心不能碰 */
   tl.cast(T(549.4),3,N.crystal,'至尊亞歷山大');
-  S.cry.forEach((r,i)=>tl.add({k:'c',t:T(556.6),d:1.6,x:Q(CP[i])[0],y:Q(CP[i])[1],r:4}));
+  S.cry.forEach((r,i)=>tl.add({k:'c',t:T(556.6),d:1.6,on:r,r:4}));   /* 結晶落在被點名的人腳下 */
   S.cry.forEach((r,i)=>tl.actor({id:'cry'+i,x:Q(CP[i])[0],y:Q(CP[i])[1],r:1,col:'#9ad0ff',n:'結晶',show:[T(558.2),T(586)]}));
   S.cry.forEach((r,i)=>tl.mv(r,T(558.4),2.6,Q([[-1,-17],[1,-17.5],[-2,-16],[2,-16]][i])));
   /* 真心：從南往北穿過結晶，之後飄到亞歷山大要出現的位置 */
@@ -99,7 +101,8 @@ function scInception(o={}){
   /* 噴火 3 下：MT・ST・北邊的隊友 */
   tl.mv('MT',T(563),2,[-18.2,-0.2]); tl.mv('ST',T(563),2.6,[-17.5,8.1]);
   R8.filter(k=>k!=='MT'&&k!=='ST').forEach((r,i)=>tl.mv(r,T(564.5),3,[r2(-13.4+(i%3)*1.2),r2(-13.6+Math.floor(i/3)*1.3)]));
-  [569.5,571.7,573.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:['MT','ST',S.cry[0]][i],arc:90,r:20,col:'#d4582a'}));
+  /* 時間照 6 場實戰（時空潛行陣列後 32.4／34.6／36.9 秒）；第 3 下打北邊集合的 6 人（實戰 6 場都是 6 人一起吃） */
+  [570.3,572.5,574.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:['MT','ST',S.cry[0]][i],arc:90,r:20,col:'#d4582a',grp:i===2?1:0}));
   /* 時空潛行 debuff → 以真心終點為 12 點：9 點＝兩坦＋集團罪、3 點＝其他 */
   tl.cast(T(577),4,N.inc,'至尊亞歷山大');
   for(const r of S.far) tl.add({k:'badge',on:r,s:'禁止',t:T(576.3),d:T(589.1)-T(576.3),col:'#3a8ee0'});
@@ -120,15 +123,15 @@ function scInception(o={}){
   const AFT={H1:[0,-2.2],H2:[0,2.2],[blueD]:[-2.4,0],ST:[18.5,0]};
   for(const r of R8) if(!AFT[r]) AFT[r]=[r2(6.6+R8.indexOf(r)*.15),r2(-1.5+(R8.indexOf(r)%3)*1.2)];
   tl.each(AFT,T(590.6),2.6);
-  [595.3,596.4,597.5].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:['H1','H2',blueD][i],arc:90,r:9}));
+  [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:['H1','H2',blueD][i],arc:90,r:9}));   /* 時間照實戰（時空潛行陣列後 57.8／58.9／59.9 秒） */
   tl.cast(T(594.3),4,N.jump,'殘暴正義號'); tl.add({k:'c',t:T(597.6),d:.7,on:'ST',r:6});
   return done({id:'tea-p3-inception',title:N.inception,init,tl,
     steps:[
       {d:T(551.5),n:N.inception+' 讀條',cap:`亞歷山大消失後出現在北或南（本圖：${g?'南':'北'}），該方向當作臨時北。正義號在西、巡航在東，夏諾雅在對面。\n先打亞歷山大的時間到這裡結束。`,who:[['*','場中']]},
       {d:T(558.4)-T(551.5),n:'綠球・'+N.crystal,cap:`4 顆綠球從場外連線 4 人（本圖：${S.orb.join('・')}）→ 拉到自己的位置附近引爆（綠球碰到別人會直接爆；綠圈不能重疊）。\n審判結晶點另外 4 人（${S.cry.join('・')}）→ 在真心那側（臨時南）排成方形，中間留出讓真心直線通過的通道。`,
        who:[[S.orb.join(','),'拉綠球到西北・東北・西・東'],[S.cry.join(','),'臨時南側排方形放結晶']]},
-      {d:T(569)-T(558.4),n:N.heart+'吃結晶',cap:'結晶放完全員往臨時北跑。真心往北移動會碰到 4 個結晶變金色（全員得到英格瑪秘典，P4 要用）。\n真心碰到綠圈 → 團滅。',who:[['*','往北跑，避開綠圈']]},
-      {d:T(576)-T(569),n:N.flare+' 3 下',cap:'正義號（西）的大火炎放射打最近的 3 人，每人只能吃 1 下。\nMT 第 1 下、ST 第 2 下，第 3 下由北邊等待的隊友吃。',who:[['MT','第 1 下'],['ST','第 2 下'],[S.cry[0],'第 3 下'],['*','北邊集合']]},
+      {d:T(569)-T(558.4),n:N.heart+'吃結晶',cap:'結晶放完全員往臨時北跑。真心往北移動會碰到 4 個結晶變金色（全員得到英格瑪秘典，P4 要用）。\n真心碰到綠圈 → 團滅（綠圈對玩家無害，可以踩）。',who:[['*','往北跑，避開綠圈']]},
+      {d:T(576)-T(569),n:N.flare+' 3 下',cap:'正義號（西）的大火炎放射打最近的 3 人，每人只能吃 1 下。\nMT 第 1 下、ST 第 2 下，第 3 下打北邊集合的其他 6 人（大家一起吃，各吃 1 下）。',who:[['MT','第 1 下'],['ST','第 2 下'],[S.cry[0],'第 3 下'],['*','北邊集合']]},
       {d:T(589.4)-T(576),n:N.inc+'・'+N.sacrament,cap:`亞歷山大會出現在真心的終點，並放十字聖禮。\n以真心終點為 12 點：9 點方向（左）站兩坦＋集團罪（3 人分攤）、3 點方向（右）站其他人。\n禁止（藍線）一人一邊。`,
        who:[['MT,ST,'+S.shared,'9 點方向（集團罪分攤）'],[three.join(','),'3 點方向']]},
       {d:T(600)-T(589.4),n:N.sword+'・'+N.jump,cap:`巡航出現在場中、正義號在西。\n${'H1'} 北・${'H2'} 南・${blueD}（禁止 DPS）西 → 吃 3 刀。\nST 到東邊牆邊吃超級跳躍（跳最遠的人），其他人在巡航和東牆之間。`,
@@ -168,8 +171,10 @@ function scWormhole(o={}){
   sw(1,650.9,NW,315); ch(2,652.4); sw(3,655.2,SW,225); ch(4,656.7); sw(5,659.5,NW,315); ch(6,660.8); sw(7,663.6,SW,225); ch(8,665.1);
   /* 超級跳躍 → 離正義號最遠的 3／4 號；末世宣言由 1／2 號引導 */
   tl.cast(T(647.9),3,N.jump,'殘暴正義號');
-  tl.mv('bj',T(650.6),.4,bjNW?SE:SW); tl.add({k:'c',t:T(650.4),d:.6,on:num[jump],r:6});
-  tl.add({k:'v',t:T(653.3),d:5.6,from:'bj',to:num[apocB],arc:40,r:34,col:'#d4582a'});
+  const bjLand=TEA_kfAt('tea-p3-wormhole',set,num[jump],T(650.6))||(bjNW?SE:SW);   /* 正義號落在超級跳躍目標身上 */
+  tl.mv('bj',T(650.6),.4,bjLand); tl.add({k:'c',t:T(650.4),d:.6,on:num[jump],r:6});
+    /* 實戰 6 場：正義號從角落朝場中心（往對角）固定放，射程不到 34 碼（對角場邊 34 碼外的人沒被打到） */
+  {const b=bjLand; tl.add({k:'v',t:T(653.3),d:5.6,from:'bj',dir:(Math.atan2(-b[0],b[1])*180/Math.PI+360)%360,arc:40,r:30,col:'#d4582a'});}
   tl.mv(num[jump],T(651.3),1,bjNW?[14.6,14.4]:[-14.6,14.4]);
   /* 十字聖禮（亞歷山大在南） */
   tl.cast(T(651.9),6,N.sacrament,'至尊亞歷山大');
@@ -187,7 +192,7 @@ function scWormhole(o={}){
   /* 計數：北＝兩坦＋1、南＝兩補＋1、其他 2 人在外 */
   const ENU={MT:[0,-7.2],ST:[-0.6,-8.4],D1:[0.8,-6.6],H1:[-0.5,6.7],H2:[0.8,7],D4:[0,5.6],D2:[-7,-1.6],D3:[-7,1.6]};
   tl.each(ENU,T(671),2.2);
-  for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:4,ghost:1,col:'#e0b000'});
+  for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:4,ghost:1,col:'#e0b000',grp:1});
   tl.cast(T(678.9),4,N.holy,'至尊亞歷山大'); rw(tl,T(682.9),1); rw(tl,T(690),1);
   tl.each({H1:[-1,7],H2:[1,7],D1:[-2,8.5],D2:[2,8.5],D3:[-1,10],D4:[1,10]},T(676),2);
   const posTxt={1:'西北紅圈',2:'東北紅圈',3:'西南紅圈',4:'東南紅圈',5:'西北（偏西）',6:'東北（偏東）',7:'西',8:'東'};

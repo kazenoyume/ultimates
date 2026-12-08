@@ -83,7 +83,7 @@ function scAlpha(o={}){
   tl.add({k:'tx',t:T(89.6),d:5,x:0,y:2,s:'命令：做和分身「相反」的動作'});
   tl.add({k:'c',t:T(92.1),d:.7,on:sev,r:14,col:'#d04040'});
   tl.add({k:'c',t:T(93.6),d:.7,x:south[0]+1.9,y:south[1],r:3,share:1});
-  for(const r of obl) tl.add({k:'c',t:T(94.4),d:.6,on:r,r:1.4});
+  for(const r of obl) tl.add({k:'c',t:T(94.4),d:.6,on:r,r:.9,self:1});   /* 加重罰只打自己 */
   const casters=RING.filter(p=>!(Math.abs(p[0])===9&&Math.sign(p[0])===sx));
   casters.forEach((p,i)=>crossAt(tl,T(94.4)+i*.5,p));
   return done({id:'tea-p4-alpha',title:N.fa,init,bossDir:0,bossShow:[0,T(85.6)],tl,
@@ -104,7 +104,7 @@ function scPunish(){
   const tl=new TL(), T=t=>r2(t-104);
   const init={...startPos(),ST:[1.4,-8.5],boss:[0,0]};
   tl.cast(T(105),3,N.ocp);
-  [111.1,112.2,113.3].forEach((t,i)=>tl.add({k:'c',t:T(t)-.6,d:.6,on:'MT',r:3,share:i===0?1:0,col:'tank'}));
+  [111.1,112.2,113.3].forEach((t,i)=>tl.add({k:'c',t:T(t)-.6,d:.6,on:'MT',r:3,share:1,col:'tank'})   /* 實戰 3 下都是 MT＋ST 一起吃 */);
   tl.cast(T(114.2),3,N.op); tl.add({k:'mk',icon:'target',s:'挑釁',t:T(115.2),d:1.2,on:'ST'});
   tl.mv('MT',T(115.6),1,[-3,-8]); tl.add({k:'c',t:T(116.7),d:.6,on:'ST',r:3,col:'tank'});
   return done({id:'tea-p4-punish',title:N.ocp+'・'+N.op,init,bossDir:0,tl,
@@ -186,7 +186,7 @@ function scAJ(o={}){
   const WC=['#e04848','#e0901a','#c9b000'];
   [...ord].forEach((pid,k)=>{const a=231.9+2*k,b=239.9+2*k;
     for(const c of AJP[pid]){
-      tl.add({k:'c',t:T(a),d:1.9,x:c[0],y:c[1],r:7,col:WC[k]});
+      tl.add({k:'c',t:T(a),d:1.9,x:c[0],y:c[1],r:7,col:WC[k],pv:1});   /* 預兆（不是傷害） */
       tl.add({k:'tx',t:T(a),d:1.9,x:c[0],y:c[1],s:String(k+1),size:.8});
       tl.add({k:'c',t:T(b)-.7,d:.7,x:c[0],y:c[1],r:7,col:WC[k]});
       tl.add({k:'tx',t:T(b)-.7,d:.7,x:c[0],y:c[1],s:String(k+1),size:.8});
@@ -194,10 +194,11 @@ function scAJ(o={}){
     tl.add({k:'tx',t:T(a),d:1.9,x:0,y:-19.5,s:`預兆 第 ${k+1} 波＝範圍 ${pid}`,size:.9});
     tl.add({k:'tx',t:T(b)-.7,d:.7,x:0,y:-19.5,s:`第 ${k+1} 波爆炸`,size:.9})});
   /* 3 穿 1 的關注區（中場右下 4 點） */
-  tl.add({k:'box',t:T(236),d:T(244)-T(236),x:4,y:4,w:16,h:16,rot:0,ghost:1,col:'accent'});
+  tl.add({k:'box',t:T(236),d:T(244)-T(236),x:4,y:4,w:16,h:16,rot:0,ghost:1,col:'accent',pv:1});
   const gather=Object.fromEntries(R8.map((r,i)=>[r,[r2(-1.5+(i%4)*1),r2(5.8+Math.floor(i/4)*1.1)]]));
   tl.each(gather,T(226),2.4);
-  const at=(p,t,d)=>tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(p[0]-1+(i%3)*1),r2(p[1]-1+Math.floor(i/3)*1)]])),t,d);
+  /* 安全格只有 1 碼餘裕（點距 8、半徑 7）→ 8 人擠在格子正中間（±0.5 碼內） */
+  const at=(p,t,d)=>tl.each(Object.fromEntries(R8.map((r,i)=>[r,[r2(p[0]-.5+(i%3)*.5),r2(p[1]-.5+Math.floor(i/3)*.5)]])),t,d);
   at(start,T(236.4),2.2);
   tl.add({k:'tx',t:T(236.4),d:T(240.2)-T(236.4),x:start[0]+(start[0]>end[0]?4.5:start[0]<end[0]?-4.5:0),y:start[1]+(start[1]>end[1]?4:start[1]<end[1]?-4:0),s:'② 起點',size:.8});
   tl.add({k:'tx',t:T(236.4),d:T(241.4)-T(236.4),x:end[0]+(end[0]>start[0]?4.5:end[0]<start[0]?-4.5:0),y:end[1]+(end[1]>start[1]?4:end[1]<start[1]?-4:0),s:'① 終點',size:.8});

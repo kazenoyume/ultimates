@@ -102,8 +102,8 @@ function scWT1(o={}){
   for(const d of c.wet) tl.mv(d,T(268.5),2.6,W1[d]);
   if(c.TD!=='D2') tl.mv('D2',T(273),2,[-2,9]);
   tl.mv(c.IH,T(267),3,[0.6,-0.4]); tl.mv(c.TD,T(273),2.4,[0.8,2.4]);
-  tl.add({k:'c',t:T(275.3),d:2,on:c.WH,r:5,col:'water'});
-  tl.add({k:'c',t:T(275.3),d:2,on:c.IH,r:3.4,col:'#b48cff'});
+  tl.add({k:'c',t:T(275.3),d:2,on:c.WH,r:5,col:'water',grp:1});
+  tl.add({k:'c',t:T(275.3),d:2,on:c.IH,r:3.4,col:'#b48cff',grp:1});
   tl.cast(T(274.3),3,N.wt,'殘暴正義號');
   wbadge(tl,c.WD,'水',T(277.4),INF,'#2f86d6'); wbadge(tl,c.IH,'雷',T(277.4),INF,'#b48cff');
   wbadge(tl,c.WH,'水弱',T(277.4),INF,'muted');
@@ -134,9 +134,10 @@ function scEnum(o={},prev){
   tl.add({k:'c',t:T(287.6),d:1,on:'D3',r:4});tl.add({k:'c',t:T(287.6),d:1,on:'D4',r:4});
   tl.walk('D4',T(288.8),1.6,[[5.6,14.1]]); tl.walk('D3',T(288.8),1.6,[[11.7,13.4]]);
   tl.mv('ST',T(281),3.5,[-9,8.9]); tl.add({k:'c',t:T(287.6),d:1,on:'ST',r:4,col:'#8fd3ff'});
-  tl.add({k:'pool',t:T(289),d:T(297)-T(289),x:-9,y:8.9,r:4,col:'#8fd3ff'});
-  tl.add({k:'pool',t:T(297),d:3,x:-9,y:8.9,r:10.2,col:'#8fd3ff'});
-  for(const m of [[2.4,16.6],[10.3,12.6]]) tl.add({k:'pool',t:T(290.6),d:T(296)-T(290.6),x:m[0],y:m[1],r:2.4,col:'#b48cff',s:'雷'});
+  const iceP=TEA_kfAt('tea-p2-enum',c.set,'ST',T(288.6))||[-9,8.9];   /* 冰落在 ST 實際放的位置 */
+  tl.add({k:'pool',t:T(289),d:T(297)-T(289),x:iceP[0],y:iceP[1],r:4,col:'#8fd3ff',safe:1});
+  tl.add({k:'pool',t:T(297),d:3,x:iceP[0],y:iceP[1],r:10.2,col:'#8fd3ff',safe:1});   /* 冰圈：把水龍捲凍成冰牢，對玩家無害 */
+  for(const m of [[2.4,16.6],[10.3,12.6]]) tl.add({k:'pool',t:T(290.6),d:T(296)-T(290.6),x:m[0],y:m[1],r:2.4,col:'#b48cff',s:'雷',soak:1})   /* 地雷：ST 要去踩 */;
   tl.mv('cc',T(281),2,[2,13.5]);
   /* 計數：縱列 */
   const swap=mark==='D1D3'||mark==='D2D4';
@@ -146,7 +147,7 @@ function scEnum(o={},prev){
   tl.mv('D3',T(290.6),1.8,EN.D3); tl.mv('D4',T(290.6),1.8,EN.D4);
   tl.mv('MT',T(281),2,[-12.5,-9.5]);
   const mk=[mark.slice(0,2),mark.slice(2)];
-  for(const m of mk){tl.add({k:'mk',s:'計數',t:T(289.7),d:3,on:m,col:'#e0b000'});tl.add({k:'c',t:T(291.2),d:1.5,on:m,r:4,ghost:1,col:'#e0b000'})}
+  for(const m of mk){tl.add({k:'mk',s:'計數',t:T(289.7),d:3,on:m,col:'#e0b000'});tl.add({k:'c',t:T(291.2),d:1.5,on:m,r:4,ghost:1,col:'#e0b000',grp:1})}
   /* ST 踩雷 */
   tl.walk('ST',T(290.8),2.6,[[-3,12],[2.4,16.6],[10.3,12.6]]); badge(tl,'ST','減傷',T(290.8),T(296));
   /* 二傳 */
@@ -183,7 +184,7 @@ function scWT2(o={},prev){
   const free=R8.filter(k=>!['MT','ST',c.WD,c.IH,c.WH,...c.w2].includes(k));
   free.forEach((k,i)=>tl.mv(k,T(301.5),2,[[5,9],[-4,4]][i]||[-3,2]));
   tl.cast(T(303.7),3,N.wt,'殘暴正義號');
-  tl.add({k:'c',t:T(304.7),d:2,on:c.WD,r:5,col:'water'}); tl.add({k:'c',t:T(304.7),d:2,on:c.IH,r:3.4,col:'#b48cff'});
+  tl.add({k:'c',t:T(304.7),d:2,on:c.WD,r:5,col:'water',grp:1}); tl.add({k:'c',t:T(304.7),d:2,on:c.IH,r:3.4,col:'#b48cff',grp:1});
   wbadge(tl,c.W3,'水',T(306.8),INF,'#2f86d6'); wbadge(tl,c.WH,'雷',T(306.8),INF,'#b48cff'); wbadge(tl,c.IH,'雷弱',T(306.8),INF,'muted');
   tl.actor({id:'tornado2',kind:'orb',x:16.3,y:0.2,r:2.2,col:'water',n:'活水之怒',show:[T(308.5),T(316)]});
   /* 終審：判決 */
@@ -225,7 +226,7 @@ function scPass3(o={},prev){
   tl.mv(c.WH,T(330),2.4,[-7.3,0]); tl.mv(c.WD,T(330),2.6,[-10.2,0.4]);
   tl.mv('MT',T(330.5),3,[-12,-12]); tl.mv('bj',T(330.8),3,[-6,-12]);
   tl.cast(T(333.2),3,N.wt,'殘暴正義號');
-  tl.add({k:'c',t:T(334.2),d:2,on:c.W3,r:5,col:'water'}); tl.add({k:'c',t:T(334.2),d:2,on:c.WH,r:3.4,col:'#b48cff'});
+  tl.add({k:'c',t:T(334.2),d:2,on:c.W3,r:5,col:'water',grp:1}); tl.add({k:'c',t:T(334.2),d:2,on:c.WH,r:3.4,col:'#b48cff',grp:1});
   return done({id:'tea-p2-pass3',title:'龍捲風・三傳・第 3 次水雷',init,tl,
     steps:[
       {d:T(327.6),n:'三傳（D 找 TH）',cap:`TH 不動：${c.WH} 中央偏北、${c.IH} 中央偏南、MT 在東、ST 在南。\nDPS 去找「毒的顏色＝自己判決」的那位 TH 接毒。\n本圖：${Object.entries(c.pair.p3).map(([d,t])=>d+'→'+t).join('、')}。\n龍捲風（全體）前後完成。`,
@@ -252,7 +253,7 @@ function scQueue(o={},prev){
   DD.forEach(d=>{const i=slot(d);tl.mv(d,T(338.4)+i*.4,3,[r2(Q[i][0]+1.1),r2(Q[i][1]+.3)])});
   tl.add({k:'tx',t:T(338.6),d:T(344)-T(338.6),x:-6,y:-8,s:'DPS 先排'});
   TH.forEach(t=>{const i=slot(t);tl.mv(t,T(343)+i*.4,2.6,Q[i]);tl.add({k:'te',a:c.pair.p4[t],b:t,t:T(346.6)+i*.4,d:1,col:'accent',solid:1})});
-  tl.cast(T(351.5),3,N.prop,'巡航驅逐者'); tl.add({k:'box',t:T(353.8),d:.8,from:'cc',w:9,h:44,rot:0,front:1,col:'#8a55d6'});
+  tl.cast(T(351.5),3,N.prop,'巡航驅逐者'); tl.add({k:'box',t:T(353.8),d:.8,from:'cc',w:9,h:2.5,rot:0,front:1,col:'#8a55d6'});   /* 強風被冰牢擋住：冰牢後面安全（實戰沒人被打到） */
   tl.add({k:'tx',t:T(352),d:3,x:-5,y:-2,s:'躲在冰牢後面'});
   tl.cast(T(353.5),3,N.gavel,'殘暴正義號'); rw(tl,T(356.5),1);
   return done({id:'tea-p2-queue',title:'四傳排隊・終審閉庭',init,tl,

@@ -88,7 +88,7 @@ function scSplit(o={}){
   tl.add({k:'v',t:11.1,d:.6,from:'hand',to:'MT',arc:90,r:12,col:'tank'});
   badge(tl,'MT','無敵',10.4,19);
   /* 人偶 39.7（13.7）污染蒸氣 */
-  DOLLS.forEach(p=>tl.add({k:'c',t:12.7,d:1,x:p[0],y:p[1],r:5}));
+  DOLLS.forEach(p=>tl.add({k:'c',t:12.7,d:1,x:p[0],y:p[1],r:5,grp:1}));   /* 蒸氣污染：吃 1 層沒關係（實戰常有人吃），2 層才會死 */
   /* 苦痛之手前全員在南邊疊好 */
   tl.each({D3:[-3.9,14.9],ST:[-1.5,15.3],H2:[0.7,15.3],H1:[9.5,14.9],D4:[-3.9,17.6],D2:[-1.3,17.6],D1:[1.5,17.6]},14,2.2);
   tl.walk('D3',14,2.2,[[-3.9,14.9]]);
@@ -131,7 +131,7 @@ function scBurn(o={},prev){
   tl.walk('ST',1.4,4.6,[[-4,19],[-12,15],[-16.3,7.3]]);
   for(const k of ['H1','H2','D1','D2','D3','D4']){const t=[-7,-12,-14.3,-11.7,-9.5,-5][R8.indexOf(k)-2],u=[16.8,15.4,13.1,16.6,17.3,18.2][R8.indexOf(k)-2];tl.walk(k,1.6,4.6,[[t,u]])}
   tl.add({k:'tx',t:5,d:4,x:-6,y:12,s:'人偶打不到的區域'});
-  DOLLS.forEach(p=>tl.add({k:'c',t:4.3,d:1,x:p[0],y:p[1],r:5}));
+  DOLLS.forEach(p=>tl.add({k:'c',t:4.3,d:1,x:p[0],y:p[1],r:5,grp:1}));
   tl.add({k:'v',t:11.1,d:.6,from:'boss',to:'MT',arc:90,r:12,col:'tank'});
   tl.add({k:'v',t:11.1,d:.6,from:'hand',to:'ST',arc:90,r:12,col:'tank'});
   tl.add({k:'mk',icon:'target',s:'挑釁',t:5.6,d:1.2,on:'ST'});
