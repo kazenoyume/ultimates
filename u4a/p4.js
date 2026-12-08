@@ -30,7 +30,7 @@ function scFW(o={}){
   tl.mv(yp,T(10),2.5,[0,-18.5]);
   tl.mv(pp,T(10),2.5,[0,13.6]);
   R8.filter(r=>r!==yp&&r!==pp).forEach((r,i)=>tl.mv(r,T(10),2.5,[r2(-1.5+(i%3)*1.5),r2(10.4+Math.floor(i/3)*1.2)]));   /* 紫親正前方 2×3 */
-  tl.cast(T(12.3),4,N.motion); rw(tl,T(16.3),1);   /* FFLogs 4A60/4A5F：16.3 全員受傷 */ tl.add({k:'tx',t:T(15.4),d:1.6,x:0,y:-4,s:'命令：照讀條指示「動」或「停」'});
+  tl.cast(T(12.3),4,N.motion); tl.add({k:'tx',t:T(15.4),d:1.6,x:0,y:-4,s:'命令：照讀條指示「動」或「停」'});
   tl.add({k:'tx',t:T(19.5),d:3,x:0,y:-4,s:'強制移動（依 debuff）'});
   /* 第 2 段：紫親留在南、其他人往北（24.8 判定前到位；黃親留在北邊場邊不動） */
   /* 制導 ×2：分攤（TH 北・DPS 南）或散開（3 排） */
@@ -38,7 +38,7 @@ function scFW(o={}){
   /* 北集合（職能固定格 2 欄×4 排）：前排 H1・H2、MT・ST（＝分攤北的位置）、後排 D1・D2、D3・D4 */
   const NORTH={MT:STACK.MT,ST:STACK.ST,H1:STACK.H1,H2:STACK.H2,D1:[-1,-9],D2:[1,-9],D3:[-1,-10.5],D4:[1,-10.5]};
   R8.filter(r=>r!==yp&&r!==pp).forEach(r=>tl.mv(r,T(21.6),2.6,NORTH[r]));
-  tl.cast(T(23.4),4,N.still); rw(tl,T(27.5),1);   /* FFLogs：27.5 */ tl.add({k:'tx',t:T(26.5),d:1.6,x:0,y:3,s:'第 2 次命令'});
+  tl.cast(T(23.4),4,N.still); tl.add({k:'tx',t:T(26.5),d:1.6,x:0,y:3,s:'第 2 次命令'});
   const opt=P.opt||['stack','spread'];
   /* 實戰：讀條 34.6→37.6、40.8→43.8；判定 39.7、45.9（第 2 次就位要等第 1 次判定完） */
   [[34.6,39.7,33.1],[40.8,45.9,40.2]].forEach(([c0,hit,mv0],i)=>{
@@ -89,7 +89,7 @@ function scAlpha(o={}){
   tl.add({k:'badge',on:sev,s:'名譽罰',t:T(83),d:T(97)-T(83),col:'#d04040'});
   for(const r of obl) tl.add({k:'badge',on:r,s:'加重罰',t:T(83),d:T(97)-T(83),col:'#a05ce0'});
   /* 實戰（換成 cactbot 時間）：命令 89.9／94.0；名譽罰 92.9 → 集團罰 93.4（傷害 94.0）→ 加重罰 94.0（傷害 94.6）；十字 94.0／94.5／95.0 */
-  tl.add({k:'tx',t:T(89.4),d:4.6,x:0,y:2,s:'命令：做和分身「相反」的動作'}); rw(tl,T(91.1),1); rw(tl,T(95.2),1);   /* FFLogs 4A60/4A5F：91.1／95.2 全員受傷 */
+  tl.add({k:'tx',t:T(89.4),d:4.6,x:0,y:2,s:'命令：做和分身「相反」的動作'});
   tl.add({k:'c',t:T(92.2),d:.7,on:sev,r:14,col:'#d04040'});
   tl.add({k:'c',t:T(93.3),d:.7,x:shC[0],y:shC[1],r:3,share:1});
   for(const r of obl) tl.add({k:'c',t:T(94),d:.6,on:r,r:.9,self:1});   /* 加重罰只打自己 */

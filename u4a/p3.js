@@ -5,7 +5,7 @@ const U=window.UWU,{TL,r2,pol,finalize,endPos,badge,rw,INF}=U;
 const N={stasis:'時間停止',surety:'誓約神判',severity:'重罰神判',solidarity:'連帶神判',sword:'阿爾法之劍',flare:'大火炎放射',
   heat:'神罰射線',spear:'神聖火焰',inception:'時空潛行陣列',crystal:'審判結晶',heart:'真心',inc:'時空潛行',sacrament:'聖禮',jump:'超級跳躍',
   wormhole:'次元斷絕陣列',lc:'限制器減檔',link:'系統連接',void:'懺悔區',repent:'罪惡感',charge:'超級摧毀者衝擊',apoc:'末世宣言',
-  missile:'導彈齊發',inciner:'淨化射線',enum:'計數',holy:'百萬神聖',summon:'召喚亞歷山大',jstorm:'正義旋風',chakram:'雷射戰輪'};
+  missile:'導彈齊發',inciner:'淨化射線',enum:'計數',holy:'百萬神聖',summon:'召喚亞歷山大',jstorm:'正義風暴',chakram:'雷射戰輪'};
 const R8=['MT','ST','H1','H2','D1','D2','D3','D4'];
 const T0=485; const at=t=>r2(t-T0);
 const BJ=(x,y,o={})=>({id:'bj',kind:'boss',x,y,r:2.4,col:'#a0702a',n:'正義號',...o});
@@ -243,13 +243,13 @@ function scSummon(){
   const init={MT:[0,-7],ST:[3,-7],H1:[-1,7],H2:[1,7],D1:[-2,8.5],D2:[2,8.5],D3:[-1,10],D4:[1,10]};
   tl.cast(T(696.4),3,N.summon,'至尊亞歷山大');
   tl.actor(BJ(-8,-6,{dir:90,show:[T(705),INF]})); tl.actor(CC(8,-6,{dir:270,show:[T(705),INF]}));
-  tl.add({k:'tx',t:T(706),d:10,x:0,y:0,s:'正義旋風＋水波 → 打倒兩隻'});
+  tl.add({k:'tx',t:T(706),d:10,x:0,y:0,s:'正義風暴＋正義衝擊狂潮 → 打倒兩隻'});
   tl.each({MT:[-8,-9],ST:[8,-9],H1:[-2,2],H2:[2,2],D1:[-6,-3],D2:[6,-3],D3:[-3,4],D4:[3,4]},T(706),2);
-  /* FFLogs：4876 正義旋風 706.2（全體）；4877 水波 711.3 起每 3 秒一次全體，直到兩隻被打倒 */
+  /* FFLogs：4876 正義風暴 706.2（全體）；4877 正義衝擊狂潮 711.3 起每 3 秒一次全體，直到兩隻被打倒 */
   rw(tl,T(706.2),1); for(let t=711.3;t<716;t+=3.03) rw(tl,T(t),.9);
   return done({id:'tea-p3-summon',title:N.summon,init,tl,
     steps:[{d:T(700),n:N.summon,cap:'百萬神聖後召喚亞歷山大，進入三體（正義號＋巡航再次登場）。',who:[['*','準備']]},
-           {d:T(716)-T(700),n:N.jstorm+'・擊倒',cap:'正義旋風（全體）→ 之後每 3 秒一次水波（全體），直到兩隻被打倒 → 開好減傷、治療持續補。\n打倒正義號和巡航（約 4:07 前，否則黑暗命運）。\n之後亞歷山大的神聖審判演出 → 進入 P4。',who:[['MT,ST','各拉一隻'],['*','輸出']]}],vary:[]});
+           {d:T(716)-T(700),n:N.jstorm+'・擊倒',cap:'正義風暴（全體）→ 之後每 3 秒一次正義衝擊狂潮（全體，傷害越來越高），直到兩隻被打倒 → 開好減傷、治療持續補。\n打倒正義號和巡航（約 4:07 前，否則黑暗命運）。\n之後亞歷山大的神聖審判演出 → 進入 P4。',who:[['MT,ST','各拉一隻'],['*','輸出']]}],vary:[]});
 }
 
 function build(opts){
