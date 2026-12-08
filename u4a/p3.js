@@ -143,6 +143,13 @@ function scInception(o={}){
   const sw3=(set===2||set===3)?['H1',blueD,'H2']:['H1','H2',blueD];   /* 先後順序照該場 FFLogs */
   [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:sw3[i],arc:90,r:25}));   /* 486F 後 57.8／58.9／59.9 秒 */
   tl.cast(T(594.3),4,N.jump,'殘暴正義號'); tl.add({k:'c',t:T(597.6),d:.7,on:'ST',r:10});   /* 超級跳躍 半徑 10 */
+  /* 第 2 次神罰射線・神聖火焰（FFLogs 6 場：4A80 610.9、4A82 616.1／618.2／620.3，都打 MT）：亞歷山大回場中，MT 北側、其他 7 人南側兩排 */
+  tl.actor(AL(0,0,{id:'al3',dir:0,show:[T(600),INF]}));
+  const HEAT2={MT:[0,-6],ST:[-2.4,6.5],H1:[0,6.5],H2:[2.4,6.5],D1:[-3.6,8.6],D2:[-1.2,8.6],D3:[1.2,8.6],D4:[3.6,8.6]};
+  for(const r of R8) go(r,T(600.3),HEAT2[r]);
+  tl.cast(T(605.9),5,N.heat,'至尊亞歷山大'); tl.add({k:'c',t:T(610.2),d:.7,on:'MT',r:5});   /* 神罰射線 半徑 5 */
+  badge(tl,'MT','無敵',T(609.5),T(622));
+  [616.1,618.2,620.3].forEach(t=>tl.add({k:'v',t:T(t)-.6,d:.6,x:0,y:0,to:'MT',arc:90,r:24}));   /* 神聖火焰：90°、射程 24 */
   const tN=g?'南':'北', tS=g?'北':'南';
   return done({id:'tea-p3-inception',title:N.inception,init,tl,
     steps:[
@@ -155,7 +162,9 @@ function scInception(o={}){
       {d:T(589.6)-T(583.3),n:N.heart+'移動・'+N.sacrament,cap:`真心開始移動（終點＝亞歷山大再出現的位置）→ 全員一起就位：\n以真心終點為 12 點：9 點方向（左）站兩坦＋集團罪（3 人分攤）、3 點方向（右）站其他人。禁止（藍線）一人一邊。\n亞歷山大出現後放十字聖禮（前後左右直線）。`,
        who:[['MT,ST,'+S.shared,'9 點方向（集團罪分攤）'],[three.join(','),'3 點方向']]},
       {d:T(600)-T(589.6),n:N.sword+'・'+N.jump,cap:`十字聖禮結束 → 一起就位：巡航出現在場中、正義號在西。\nH1 北・H2 南・${blueD}（禁止 DPS）西 → 吃 3 刀。\nST 到東邊牆邊吃超級跳躍（跳最遠的人），其他人在巡航東側。`,
-       who:[['H1','巡航北側'],['H2','巡航南側'],[blueD,'巡航西側'],['ST','東牆：超級跳躍'],['*','巡航東側']]}],
+       who:[['H1','巡航北側'],['H2','巡航南側'],[blueD,'巡航西側'],['ST','東牆：超級跳躍'],['*','巡航東側']]},
+      {d:T(622)-T(600),n:N.heat+'・'+N.spear+'（第 2 次）',cap:'亞歷山大回到場中。MT 到北側拉仇恨，其他 7 人一起到南側。\n神罰射線（仇恨目標的大圓）＋神聖火焰 3 次（大扇形）→ 這次 MT 開無敵吃（ST 第 1 次已用過）。',
+       who:[['MT','亞歷山大北側，開無敵吃完'],['*','南側']]}],
     vary:[`亞歷山大出現在北或南（目前：${tN}；6 場裡 5 場在南）`,`真心終點＝亞歷山大再出現的位置（目前：${DIR16[Math.round(eAbs/22.5)%16]}）`,'綠球・結晶・debuff 的分配（隨機）'],
     opts:[{id:'set',label:'情形',val:String(set),options:TEA_uniq([...window.TEA_PRESETS.inc.map((x,i)=>[String(i),`亞歷山大在${x.al==='s'?'南':'北'}・真心終點${DIR16[Math.round(((x.end+(x.al==='s'?0:180))%360)/22.5)%16]}`]),
       ...[22.5,112.5,337.5].map(e=>['r'+e,`亞歷山大在南・真心終點${DIR16[Math.round(e/22.5)%16]}`])])}]});
@@ -277,7 +286,7 @@ const ROWS=[
  {id:'tea-p3-inc',t:at(577),n:N.inc,sc:'tea-p3-inception',st:4},
  {id:'tea-p3-sac',t:at(583.3),n:N.heart+'移動・'+N.sacrament,sc:'tea-p3-inception',st:5},
  {id:'tea-p3-jump',t:at(595.3),n:N.sword+'・'+N.jump,sc:'tea-p3-inception',st:6},
- {id:'tea-p3-heat-2',t:at(610.9),n:N.heat+'・'+N.spear,tag:'tank',sc:'tea-p3-inception',st:6,note:'MT 吃（ST 已用過無敵）'},
+ {id:'tea-p3-heat-2',t:at(610.9),n:N.heat+'・'+N.spear,tag:'tank',sc:'tea-p3-inception',st:7,note:'MT 吃（ST 已用過無敵）'},
  {id:'tea-p3-wormhole',t:at(629.3),n:N.wormhole+'（1～8 號）',sc:'tea-p3-wormhole',st:0},
  {id:'tea-p3-void',t:at(643.7),n:N.chakram+'・'+N.void,sc:'tea-p3-wormhole',st:1},
  {id:'tea-p3-wh-12',t:at(650.9),n:'1・2 號・'+N.jump,sc:'tea-p3-wormhole',st:2},
