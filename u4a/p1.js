@@ -166,42 +166,36 @@ function scLC(o={}){
     const a=S0+45*(i<4?i:i-1);
     for(const b of [a,a+180]){const c=P(b,14);tl.add({k:'c',t:T(t)-1.6,d:1.6,x:c[0],y:c[1],r:10})}
   });
-  /* 大隊（尚未輪到的人）：起點前 → 跟著砲順時針 */
-  const party=[[200.3,S0],[202.5,S0+45],[204.7,S0+90],[206.9,S0+135],[211.3,S0+180],[213.5,S0+225],[215.8,S0+270]];
-  const slot={1:S0+45,2:S0+45,3:S0+135,4:S0+135,5:S0+180,6:S0+180,7:S0+225,8:S0+225};
+  /* 巴哈 1211：人群走燈泡圈（r15）跟在砲後面順時針；輪到的奇數去場邊（面向場外、比偶數略偏右），
+     偶數同一條放射線往內、不超過內側紅圈；處理完回到人群。不套用 FFLogs 座標（各場時間差 1～2 秒會對不上砲）。 */
+  const CROWD=[[200.1,-8],[202.3,37],[204.5,82],[206.7,127],[211.1,172],[213.3,217],[215.6,254]];   /* 相對 S0 */
+  const GO={1:202.3,2:202.3,3:206.7,4:206.7,5:213.3,6:213.3,7:217.9,8:217.9};
   const hitT={1:207.4,2:208.9,3:212.1,4:213.6,5:216.8,6:218.3,7:221.4,8:222.9};
-  const leave={1:202.5,2:202.5,3:206.9,4:206.9,5:211.3,6:211.3,7:213.5,8:213.5};
+  const SPOT=n=>{const a=S0+slotRel[n]; if(n===5||n===6) return n===5?P(a+6,19):P(a+3.5,12.6);   /* 6 號要站在分隔線右邊，否則會被第 9 發追到 */
+    return n%2?P(a+3,19):P(a-2.5,12.6);};
+  const slotRel={1:45,2:45,3:135,4:135,5:180,6:180,7:225,8:225};
   for(const k of R8){
-    const n=ns[k], ix=R8.indexOf(k), off=(ix%4-1.5)*6, rr=13.6+(ix<4?-1.4:1.4);
-    const PP=ang=>P(ang+off,rr);
-    /* 第 1 發之前在場中（砲圈打不到中心） */
-    for(const [t,a] of party){ if(t>=leave[n]) break; tl.mv(k,T(t),1.4,PP(a)); }
-    const a=slot[n], odd=n%2===1;
-    tl.mv(k,T(leave[n]),1.6,P(a,odd?18.8:13.6));
-    /* 處理完 → 沿外圈衝刺回到大隊當下的位置，之後跟著大隊 */
-    const back=r2(hitT[n]+(odd?1.7:.3));
-    let cur=null; for(const [t,ang] of party) if(t<=back) cur=ang;
-    const pts=[]; for(let d=a+22.5;d<cur;d+=22.5) pts.push(P(d,18.6)); pts.push(PP(cur));
-    const dur=Math.max(1.2,pts.length*.45);
-    tl.walk(k,T(back),dur,pts);
-    for(const [t,ang] of party) if(t>back+dur) tl.mv(k,T(t),1.4,PP(ang));
+    const n=ns[k], ix=R8.indexOf(k), off=((ix*5)%8-3.5)*1.2, rr=14.4+(ix%2?1.4:0);
+    const at=a=>P(S0+a+off,rr);
+    for(const [t,a] of CROWD) if(t<GO[n]) tl.mv(k,T(t),1.5,at(a));
+    tl.mv(k,T(GO[n]),1.6,SPOT(n));
+    const back=n%2?hitT[n+1]+.3:hitT[n]+.5;   /* 奇數等巡航衝完偶數再動 */ let cur=0; for(const [t,a] of CROWD) if(t<=back) cur=a;
+    tl.mv(k,T(back),1.5,at(cur));
+    for(const [t,a] of CROWD) if(t>back) tl.mv(k,T(t),1.5,at(a));
   }
-  /* 巡航驅逐者：奇數背後出劍、從原地向偶數衝鋒 */
+  /* 巡航驅逐者：出現在奇數號身後（往場中 2 碼）、扇形朝外只打奇數號；衝鋒從原地衝到偶數號身上為止
+     （6 場 FFLogs 傷害紀錄：每一發都只命中被點名的人） */
   tl.actor({id:'cc',kind:'boss',x:0,y:-25,r:2.2,col:'#8a55d6',n:'巡航',show:[T(206),T(223.4)]});
-  /* 實戰紀錄：巡航出現在奇數號身後（往場中 2 碼）、扇形朝外只打奇數號；
-     衝鋒從巡航所在位置衝到偶數號身上為止（6 場實戰每一發都只命中被點名的人） */
-  const KF=(window.TEA_KF&&window.TEA_KF['tea-lc']&&window.TEA_KF['tea-lc'][set])||null;
-  const at=(k,t)=>{const q=KF&&KF[k]; if(!q||!q.length) return null; return q[Math.max(0,Math.min(q.length-1,Math.round(t)))];};
   for(let n=1;n<=8;n+=2){
     const t1=T(hitT[n]), t2=T(hitT[n+1]);
-    let po=at(num[n],t1)||P(slot[n],18.8), pe=at(num[n+1],t2)||P(slot[n],13.6);
-    const ro=Math.hypot(po[0],po[1])||1, a=(Math.atan2(po[0],-po[1])*180/Math.PI+360)%360;
+    const po=SPOT(n), pe=SPOT(n+1);
+    const ro=Math.hypot(po[0],po[1]), a=(Math.atan2(po[0],-po[1])*180/Math.PI+360)%360;
     const p=[po[0]*(ro-2)/ro,po[1]*(ro-2)/ro];
     const dx=pe[0]-p[0], dy=pe[1]-p[1], len=Math.hypot(dx,dy), rc=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
     tl.mv('cc',t1-1.4,.3,p).turn(t1-1.4,a,.3,'cc');
     tl.add({k:'v',t:t1-.9,d:.9,from:'cc',dir:a,arc:90,r:7});
     tl.turn(t1+.2,rc,.3,'cc');
-    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:4,h:Math.max(1.5,len+1),rot:rc,front:1});
+    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:4,h:len+1,rot:rc,front:1});
     tl.add({k:'mk',s:n+' 號',t:t1-1.6,d:1.6,on:num[n],col:'#3a8ee0'});
     tl.add({k:'mk',s:(n+1)+' 號',t:t2-1.6,d:1.6,on:num[n+1],col:'#d04040'});
   }
@@ -213,13 +207,13 @@ function scLC(o={}){
     steps:[
       {d:T(200.2),n:'點名・起點',cap:'頭上出現 1～8 號（奇數藍色＝阿爾法之劍，偶數紅色＝衝鋒）。\n數字之後會消失，要記住自己的號碼。\n第 1 發鷹式破壞砲在外圈對角兩點 → 依第 1 發決定起點：'+SN[start]+'。\n全員先在場中等，第 1 發炸完就進起點。',
        who:[['*','記住號碼，第 1 發後進起點']]},
-      {d:T(207)-T(200.2),n:'跟著砲前進',cap:'砲每 2.2 秒順時針前進 45°，大隊沿中圈（燈泡那圈）跟在砲後面走。\n第 5 發打場中 → 不要往內切。\n1211：1・2 號在起點再過 1 格、3・4 號再過 2 格、5・6 號再過 1 格、7・8 號再過 1 格處理。',
+      {d:T(207)-T(200.2),n:'跟著砲前進',cap:'砲每 2.2 秒順時針前進 45°，人群走燈泡圈、跟在砲後面走（靠分隔線左邊，不要跨到下一發的範圍）。\n第 5 發打場中 → 不要往內切。\n1211：1・2 號在起點再過 1 格、3・4 號再過 2 格、5・6 號再過 1 格、7・8 號再過 1 格處理。',
        who:[['*','跟著砲走中圈']]},
       {d:T(209.6)-T(207),n:'1・2 號',cap:`起點過 1 格（${who(1)}・${who(2)}）。\n奇數站外圈、面向場外（巡航會出現在背後砍扇形），開防擊退。\n偶數站同一條直線的內側、面向巡航吃衝鋒（巡航從奇數號身後衝到偶數號身上，只打偶數號）。\n處理完沿外圈衝刺追上大隊。`,
        who:[[who(1),'外圈面向外吃劍（防擊退）'],[who(2),'內側面向巡航吃衝鋒'],['*','繼續跟砲走']]},
       {d:T(214.2)-T(209.6),n:'3・4 號',cap:`再過 2 格（${who(3)}・${who(4)}）。\n常見失誤是少走一格（變成 1111）→ 第 4 發炸完才進去。`,
        who:[[who(3),'外圈吃劍'],[who(4),'內側吃衝鋒'],['*','跟砲走']]},
-      {d:T(219)-T(214.2),n:'5・6 號',cap:`再過 1 格（${who(5)}・${who(6)}）。\n第 9 發會打到 3・4 號那格附近 → 6 號不要站太後面。`,
+      {d:T(219)-T(214.2),n:'5・6 號',cap:`再過 1 格（${who(5)}・${who(6)}）。\n6 號面向場外一定要站在分隔線右邊，不然會被第 9 發追到。`,
        who:[[who(5),'外圈吃劍'],[who(6),'內側吃衝鋒'],['*','停在第 8 發炸過的位置']]},
       {d:T(223.4)-T(219),n:'7・8 號',cap:`再過 1 格（${who(7)}・${who(8)}）。\n其他人停在第 8 發炸過的位置，不要超過第 9 發。`,
        who:[[who(7),'外圈吃劍'],[who(8),'內側吃衝鋒'],['*','原地等']]},
