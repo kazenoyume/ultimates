@@ -42,7 +42,10 @@ function scStasis(o={}){
   tl.add({k:'te',a:S.near[0],b:S.near[1],t:T(493),d:T(503.1)-T(493),col:'green'});
   tl.add({k:'te',a:S.far[0],b:S.far[1],t:T(493),d:T(503.1)-T(493),col:'#3a8ee0'});
   for(const r of S.agg) tl.add({k:'c',t:T(502.4),d:.7,on:r,r:.9,self:1});   /* 加重罪只打自己（實戰旁邊 1 碼內有人也沒被打到） */
-  const swords=[S.near[0],S.near[1],farIn], flares=[S.none[0],S.none[1]];
+  /* 巡航那側的 2 人＋禁止 1 人吃劍、正義號那側的 2 人吃火（正義號在左 → 無＝正義號、接近＝巡航；在右則相反）。
+     先後順序照該場 FFLogs（每場每人都只吃 1 下） */
+  const ORD=[[['D3','H1','ST'],['H2','D1']],[['MT','D4','D2'],['D1','H2']],[['D3','H1','MT'],['H2','D2']],[['H2','D1','D3'],['MT','D4']],[['H2','D4','D1'],['ST','D2']],[['ST','D4','H1'],['H2','D2']]][set];
+  const swords=ORD?ORD[0]:bjL?[S.near[0],S.near[1],farIn]:[S.none[0],S.none[1],farIn], flares=ORD?ORD[1]:bjL?[S.none[0],S.none[1]]:[S.near[0],S.near[1]];
   [505.1,506.1,507.2].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',to:swords[i],arc:90,r:12}));
   [505.2,507.4].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:flares[i],arc:90,r:12,col:'#d4582a'}));
   /* 亞歷山大回中・神罰射線（ST 無敵） */
@@ -123,9 +126,13 @@ function scInception(o={}){
   const AFT={H1:[0,-2.2],H2:[0,2.2],[blueD]:[-2.4,0],ST:[18.5,0]};
   for(const r of R8) if(!AFT[r]) AFT[r]=[r2(6.6+R8.indexOf(r)*.15),r2(-1.5+(R8.indexOf(r)%3)*1.2)];
   tl.each(AFT,T(590.6),2.6);
-  [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:['H1','H2',blueD][i],arc:90,r:9}));   /* 時間照實戰（時空潛行陣列後 57.8／58.9／59.9 秒） */
+  const sw3=(set===2||set===3)?['H1',blueD,'H2']:['H1','H2',blueD];   /* 先後順序照該場 FFLogs */
+  [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:sw3[i],arc:90,r:9}));   /* 時間照實戰（時空潛行陣列後 57.8／58.9／59.9 秒） */
   tl.cast(T(594.3),4,N.jump,'殘暴正義號'); tl.add({k:'c',t:T(597.6),d:.7,on:'ST',r:6});
-  return done({id:'tea-p3-inception',title:N.inception,init,tl,
+  /* 實戰失誤／紀錄斷訊 → 改成正確站位：[開始秒, 結束秒, x, y] */
+  const kfFix=rule?{}:({4:{H1:[[63,64.7,0.1,-2.5]],   /* 第 1 刀時 H1 座標停在西側（斷訊，65 秒才更新到北側）；實戰 D3 沒被第 1 刀打到 */
+    H2:[[55,59,-14,-10.3]]}})[set]||{};   /* 實戰 H2 跟坦克站到 9 點吃了集團罪（4 人分攤）→ 依打法站 3 點 */
+  return done({id:'tea-p3-inception',kfFix,title:N.inception,init,tl,
     steps:[
       {d:T(551.5),n:N.inception+' 讀條',cap:`亞歷山大消失後出現在北或南（本圖：${g?'南':'北'}），該方向當作臨時北。正義號在西、巡航在東，夏諾雅在對面。\n先打亞歷山大的時間到這裡結束。`,who:[['*','場中']]},
       {d:T(558.4)-T(551.5),n:'綠球・'+N.crystal,cap:`4 顆綠球從場外連線 4 人（本圖：${S.orb.join('・')}）→ 拉到自己的位置附近引爆（綠球碰到別人會直接爆；綠圈不能重疊）。\n審判結晶點另外 4 人（${S.cry.join('・')}）→ 在真心那側（臨時南）排成方形，中間留出讓真心直線通過的通道。`,
@@ -189,14 +196,22 @@ function scWormhole(o={}){
   tl.mv(num[jump===4?3:4],T(661),1,[0,4]);
   tl.each(Object.fromEntries(R8.map((k,i)=>[k,pol(i*45,1.6)])),T(666.4),2.4);
   tl.cast(T(665.5),4.5,N.inciner,'至尊亞歷山大'); tl.add({k:'c',t:T(669.4),d:.8,x:0,y:0,r:4,share:1});
-  /* 計數：北＝兩坦＋1、南＝兩補＋1、其他 2 人在外 */
+  /* 計數：北＝兩坦＋1、南＝兩補＋1、其他 2 人在外（第 3 人照該場實際站位，各隊規則不同；沒有資料時用 D1／D4） */
+  const kq=r=>TEA_kfAt('tea-p3-wormhole',set,r,T(674.9)), DD=['D1','D2','D3','D4'];
+  const near=(c,ex)=>{const q=kq(c); if(!q) return null; const L=DD.filter(r=>r!==ex&&kq(r)).sort((a,b)=>Math.hypot(kq(a)[0]-q[0],kq(a)[1]-q[1])-Math.hypot(kq(b)[0]-q[0],kq(b)[1]-q[1])); return L[0]||null;};
+  const eN=near('MT')||'D1', eS=near('H1',eN)||'D4', eO=DD.filter(r=>r!==eN&&r!==eS);
   const ENU={MT:[0,-7.2],ST:[-0.6,-8.4],D1:[0.8,-6.6],H1:[-0.5,6.7],H2:[0.8,7],D4:[0,5.6],D2:[-7,-1.6],D3:[-7,1.6]};
   tl.each(ENU,T(671),2.2);
   for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:4,ghost:1,col:'#e0b000',grp:1});
   tl.cast(T(678.9),4,N.holy,'至尊亞歷山大'); rw(tl,T(682.9),1); rw(tl,T(690),1);
   tl.each({H1:[-1,7],H2:[1,7],D1:[-2,8.5],D2:[2,8.5],D3:[-1,10],D4:[1,10]},T(676),2);
   const posTxt={1:'西北紅圈',2:'東北紅圈',3:'西南紅圈',4:'東南紅圈',5:'西北（偏西）',6:'東北（偏東）',7:'西',8:'東'};
-  return done({id:'tea-p3-wormhole',title:N.wormhole+'（34 固定）',init,tl,
+  const kfFix=({0:{D2:[[27,32.5,-18.5,-3]]},   /* 7 號 D2 在 FFLogs 斷訊（座標停在場中）→ 依打法在西側待命（不進懺悔區、末世宣言照不到） */
+    4:{ST:[[44.5,47.5,-2.8,0.3]]},   /* 實戰 ST 太晚回中沒吃到淨化射線分攤（只有 7 人）→ 依打法 8 人分攤 */
+    5:{D2:[[41.5,42.5,-14.5,5.5]]}})[set]||{};   /* 7 號吃完劍後貼在巡航身旁；實戰沒被 8 號衝鋒打到 → 往北退出衝鋒路線 */
+  /* 懺悔區判定：5・6 → 7・8 → 1・2（西奇數、東偶數），判定時只有該踩的人在圈內 */
+  const kfZone=[[6.5,5,6],[5,7,8],[3.5,1,2]].flatMap(([r,w,e],j)=>{const tt=[T(655.6),T(659.7),T(664)][j];return [{x:VW[0],y:VW[1],r,t:r2(tt-.05),soak:[num[w]]},{x:VE[0],y:VE[1],r,t:r2(tt-.05),soak:[num[e]]}]});
+  return done({id:'tea-p3-wormhole',kfFix,kfZone,title:N.wormhole+'（34 固定）',init,tl,
     steps:[
       {d:T(641.7),n:N.wormhole+'・'+N.lc,cap:`亞歷山大固定出現在南邊。正義號和巡航在北邊的兩個斜角（本圖：正義號在${bjNW?'西北':'東北'}）。\n限制器減檔：1～8 號點名（奇數＝阿爾法之劍、偶數＝衝鋒）。`,who:[['*','場中']]},
       {d:T(649.2)-T(641.7),n:N.chakram+'・'+N.void,cap:'系統連接 → 戰輪光束 → 全員在場中躲。\n東西兩邊出現懺悔區（生成後第 10・14・18 秒判定，每次都要有人在裡面，否則團滅；越來越小）。',who:[['*','場中躲戰輪，記住號碼']]},
@@ -209,7 +224,7 @@ function scWormhole(o={}){
       {d:T(666.4)-T(662),n:'7・8 號',cap:'7 號西南吃劍、8 號東南吃衝鋒；1・2 號踩第 3 次懺悔區（西 1、東 2）。',
        who:[[num[7],'西南：劍'],[num[8],'東南：衝鋒'],[num[1],'西懺悔區'],[num[2],'東懺悔區']]},
       {d:T(673)-T(666.4),n:N.inciner,cap:'導彈齊發（點 2 人計數）→ 淨化射線：全員到中央 8 人分攤，開減傷。',who:[['*','中央分攤']]},
-      {d:T(682)-T(673),n:N.enum,cap:'計數：被點的 2 人各自的圈要剛好 3 人。\n北＝兩坦＋D1、南＝兩補＋D4，D2・D3 在圈外（被點到時依隊伍規則替換）。',who:[['MT,ST,D1','北圈'],['H1,H2,D4','南圈'],['D2,D3','圈外']]},
+      {d:T(682)-T(673),n:N.enum,cap:`計數：被點的 2 人各自的圈要剛好 3 人。\n北＝兩坦＋${eN}、南＝兩補＋${eS}，${eO.join('・')} 在圈外（被點到時依隊伍規則替換）。`,who:[['MT,ST,'+eN,'北圈'],['H1,H2,'+eS,'南圈'],[eO.join(','),'圈外']]},
       {d:T(694)-T(682),n:N.holy+' ×2',cap:'百萬神聖 2 連（全體）→ 第 1 發前就把 15 秒的減傷開好，才能蓋到第 2 發。',who:[['*','開減傷']]}],
     vary:[`懺悔區位置（目前：${W.void==='b'?'東南東・西北西':'東北東・西南西'}；共 2 種）`,`正義號在西北或東北（目前：${bjNW?'西北 → 跳 4 號、1 號引導末世宣言':'東北 → 跳 3 號、2 號引導末世宣言'}）`,'號碼分配（隨機）'],
     opts:[{id:'set',label:'情形',val:String(set),options:TEA_uniq(window.TEA_PRESETS.wh.map((x,i)=>[String(i),`正義號在${x.bj==='nw'?'西北':'東北'}・懺悔區${x.void==='b'?'東南東／西北西':'東北東／西南西'}`]))}]});
@@ -227,6 +242,107 @@ function scSummon(){
            {d:T(716)-T(700),n:N.jstorm+'・擊倒',cap:'正義旋風與水波 → 打倒正義號和巡航（約 4:07 前，否則黑暗命運）。\n之後亞歷山大的神聖審判演出 → 進入 P4。',who:[['MT,ST','各拉一隻'],['*','輸出']]}],vary:[]});
 }
 
+/* 實戰走位精簡（只動 P3，套在 TEA_applyKF 之後）：
+   只在「判定時刻」取實際座標：自己是目標 → 精確（差 0.5 碼就要走）、站在範圍邊 2 碼內 → 差 1.2 碼才走、離很遠 → 差 3 碼以內不動；
+   兩個判定時刻之間＝一次直線走到（約 4～7 碼/秒，FFLogs 座標斷訊造成的瞬移也改成正常跑速）。
+   之後逐一檢查：直線走的途中（含末世宣言這種持續數秒的範圍）若走進不該吃的範圍、但實戰當下沒在裡面 → 在那個時刻補一個精確點，重算到沒有為止。
+   sc.kfAnchor={角色:[秒…],'*':[秒…]} 可另外指定要照實際位置的時刻；sc.kfFix={角色:[[t0,t1,x,y]]} 把實戰失誤的站位改成正確位置。 */
+function kfTidy(sc){
+  const o=(sc.opts||[]).find(x=>x.id==='set'), K=window.TEA_KF&&window.TEA_KF[sc.id];
+  if(!o||!K||!K[+o.val]) return sc;
+  const raw=K[+o.val], st=window.TEA_KF_STEP||1, A=sc.kfAnchor||{}, FIX=sc.kfFix||{};
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), ang=(a,b)=>(Math.atan2(b[0]-a[0],-(b[1]-a[1]))*180/Math.PI+360)%360;
+  /* 實戰失誤 → 該時段改站正確位置 */
+  const fr={}; for(const id in raw){ const q=raw[id]; if(!q) continue; fr[id]=q.map((p,i)=>{const f=(FIX[id]||[]).find(z=>i*st>=z[0]-1e-6&&i*st<=z[1]+1e-6); return f?[f[2],f[3]]:p}); }
+  /* 要踩的圈（sc.kfZone=[{x,y,r,t,soak:[角色]}]）：判定時刻踩圈的人一定在圈內、其他人一定在圈外
+     （FFLogs 座標約 3 秒一筆，內插的位置會差幾碼；實戰判定只打到該踩的人） */
+  const zoneAnc=[], at0=(id,t)=>fr[id][Math.max(0,Math.min(fr[id].length-1,Math.round(t/st)))];
+  for(const z of (sc.kfZone||[])) for(const id of R8){ const q=fr[id]; if(!q) continue; const isS=z.soak.includes(id);
+    for(let i=Math.round((z.t-.5)/st);i<=Math.round((z.t+.25)/st);i++){ const p=q[i]; if(!p) continue; const dd=d(p,[z.x,z.y]);
+      const want=isS?(dd>z.r-.8?z.r-1:null):(dd<z.r+.8?z.r+1:null); if(want==null) continue;
+      const u=dd>1e-6?[(p[0]-z.x)/dd,(p[1]-z.y)/dd]:[Math.sign(z.x)||1,0]; q[i]=[r2(z.x+u[0]*want),r2(z.y+u[1]*want)]; }
+    if(isS||d(at0(id,z.t),[z.x,z.y])<z.r+3) zoneAnc.push([id,z.t]); }
+  const at=(id,t)=>{const q=fr[id];return q&&q[Math.max(0,Math.min(q.length-1,Math.round(t/st)))]};
+  const FX=sc.tl.fx.filter(f=>['c','o','v','box'].includes(f.k)&&!f.pv);
+  const DS=(id,t)=>U.dirAt(sc,id,t), RP=(id,t)=>at(id,t)||U.posAt(sc,id,t);
+  const ids=Object.keys(fr).filter(id=>sc.tl.moves[id]&&fr[id][0]);
+  const tgtOf=(f,t)=>{const s=new Set([f.on,f.to,f.toward].filter(Boolean)); for(const m of sc.tl.fx) if(m.k==='mk'&&m.on&&t>=m.t-.3&&t<=m.t+m.d+.3) s.add(m.on); return s;};
+  /* 範圍判定（P=座標來源） */
+  const inside=(f,t,p,P,D,m=0)=>{ const oo=f.on?P(f.on,t):(f.from?P(f.from,t):(f.x!=null?[f.x,f.y]:null)); if(!oo||!p) return false;
+    const dx=p[0]-oo[0],dy=p[1]-oo[1],r=Math.hypot(dx,dy);
+    if(f.w!=null){let rot=f.rot||0; if(f.toward){const tp=P(f.toward,t);if(tp)rot=ang(oo,tp)}
+      const th=rot*Math.PI/180,fx=Math.sin(th),fy=-Math.cos(th),al=dx*fx+dy*fy,side=Math.abs(dx*fy-dy*fx);
+      return f.front?(al>=-m&&al<=f.h+m&&side<=f.w/2+.3+m):(Math.abs(al)<=f.h/2+m&&side<=f.w/2+.3+m);}
+    if(f.arc!=null){let dir=f.dir; if(f.to){const tp=P(f.to,t);if(tp)dir=ang(oo,tp)} if(dir==null) dir=D(f.from,t);
+      if(m&&r<=m) return true; return r<=f.r+.3+m&&r>.3&&Math.abs(((ang(oo,p)-dir)+540)%360-180)<=f.arc/2+2+(m?Math.asin(Math.min(1,m/r))*180/Math.PI:0);}
+    if(f.r0!=null) return r>=f.r0-m&&r<=f.r1+m;
+    return r<=f.r+.3+m; };
+  const times=f=>{const e=f.t+f.d; if(f.d<=1.2) return [e]; const L=[]; for(let t=f.t+.25;t<e;t+=.5) L.push(r2(t)); L.push(e); return L;};
+  /* 每人的判定時刻：[時刻, 容許誤差] */
+  const anchors={};
+  for(const id of ids){ const L=[[0,0],[(fr[id].length-1)*st,1.3]];
+    for(const f of FX){ const t=f.t+f.d, me=at(id,t); if(!me) continue;
+      const own=f.on===id||f.to===id||f.from===id||f.toward===id;
+      L.push([t,own?.5:inside(f,t,me,RP,DS,2)?1.2:3]); }
+    for(const t of (sc.kfPins||[])) L.push([t,.5]);
+    for(const t of (A[id]||[])) L.push([t,.5]);
+    for(const t of (A['*']||[])) L.push([t,3]);
+    for(const z of (FIX[id]||[])) L.push([z[0],.5],[z[1],.5]);
+    for(const [k,t] of zoneAnc) if(k===id) L.push([t,.5]);
+    anchors[id]=L; }
+  const build1=id=>{ const seq=fr[id], n=seq.length, last=n-1, TH={};
+    for(const [t,th] of anchors[id]){const i=Math.max(0,Math.min(last,Math.round(t/st)));TH[i]=Math.min(TH[i]??9,th);}
+    const idx=Object.keys(TH).map(Number).sort((a,b)=>a-b);
+    const mv=[]; let cur=seq[0], pinned=false, init=seq[0];
+    for(let h=1;h<idx.length;h++){
+      const ia=idx[h-1], ib=idx[h], pb=seq[ib], D=d(cur,pb), prec=TH[ib]<1;
+      if(D<(prec?(pinned?TH[ib]:1.5):TH[ib])){
+        if(prec&&D>.05){ if(mv.length){const m=mv[mv.length-1];m.pts[m.pts.length-1]=pb;} else init=pb; cur=pb; }
+        if(prec) pinned=true; continue; }
+      pinned=prec;
+      const tol=Math.max(.8,D*.15);
+      let arr=ia+1; while(arr<ib&&d(seq[arr],pb)>tol) arr++;
+      let dep=arr-1; while(dep>ia&&d(seq[dep],pb)<D-tol) dep--;
+      while(dep>ia&&D/((arr-dep)*st)>7) dep--;
+      const maxd=Math.ceil((D/4+1)/st); if(arr-dep>maxd) dep=arr-maxd;
+      mv.push({t:r2(dep*st),d:r2(Math.max(st,(arr-dep)*st)),pts:[pb]}); cur=pb; }
+    sc.init[id]=init; sc.tl.moves[id]=mv; };
+  ids.forEach(build1);
+  /* 途中誤入範圍 → 補精確點 */
+  const P=(id,t)=>U.posAt(sc,id,t);
+  for(let round=0;round<7;round++){ let add=0; sc.kfBad=[];
+    for(const f of FX){ if(f.share||f.grp||f.self) continue;
+      for(const t of times(f)){ const tg=tgtOf(f,t);
+        for(const id of ids){ if(!R8.includes(id)||tg.has(id)) continue;
+          if(!inside(f,t,P(id,t),P,DS)) continue;
+          if(inside(f,t,RP(id,t),RP,DS)){ sc.kfBad.push([id,f.k,t]); continue; }
+          anchors[id].push([t,.5]); add++;
+          for(const s of [f.from,f.on,f.to,f.toward]) if(s&&anchors[s]) anchors[s].push([t,.5]); } } }
+    if(!add) break; ids.forEach(build1); }
+  /* 再精簡：2 碼內的小挪動拿掉、間隔 1.5 秒內的兩段合成一次走完；
+     條件：每個判定時刻離實際位置不比原本更遠（或在容許誤差內），且不會多吃到任何範圍 */
+  const len=(p0,M)=>{let L=0,q=p0;for(const m of M)for(const r of m.pts){L+=d(q,r);q=r}return L;};
+  for(const id of ids){ if(!R8.includes(id)) continue;
+    const M0=sc.tl.moves[id], p0=sc.init[id], TH={};
+    for(const [t,th] of anchors[id]) TH[t]=Math.min(TH[t]??9,th);
+    const posM=(M,t)=>U.posAt({init:{x:p0},tl:{moves:{x:M}}},'x',t);
+    const dev0={}; for(const t in TH) dev0[t]=d(posM(M0,+t),at(id,+t));
+    const hits=M=>{let n=0; for(const f of FX){ if(f.share||f.grp||f.self) continue; for(const t of times(f)){ if(tgtOf(f,t).has(id)) continue;
+      const PP=(k,tt)=>k===id?posM(M,tt):P(k,tt); if(inside(f,t,posM(M,t),PP,DS)) n++; } } return n;};
+    const h0=hits(M0);
+    const ok=M=>{ for(const t in TH){ const e=d(posM(M,+t),at(id,+t)); if(e>Math.max(TH[t],dev0[t]+.2)) return false; } return hits(M)<=h0; };
+    let M=M0.map(m=>({...m,pts:m.pts.slice()})), ch=true;
+    while(ch){ ch=false; let cur=p0;
+      for(let i=0;i<M.length&&!ch;i++){ const e=M[i].pts[M[i].pts.length-1];
+        if(d(cur,e)<2){ const M2=M.slice(0,i).concat(M.slice(i+1)); if(ok(M2)){M=M2;ch=true;} } cur=e; }
+      for(let i=0;i+1<M.length&&!ch;i++){ const a=M[i],b=M[i+1]; if(b.t-(a.t+a.d)>1.5) continue;
+        const s0=i?M[i-1].pts[M[i-1].pts.length-1]:p0, pts=[b.pts[b.pts.length-1]], span=r2(b.t+b.d-a.t), L=d(s0,pts[0]);
+        const df=r2(Math.min(span,Math.max(st,L/6)));
+        for(const m of [{t:a.t,d:span},{t:r2(b.t+b.d-df),d:df},{t:a.t,d:df}]){ const M2=[...M.slice(0,i),{...m,pts},...M.slice(i+2)]; if(ok(M2)){M=M2;ch=true;break;} } } }
+    sc.tl.moves[id]=M; }
+  return sc;
+}
+
 function build(opts){
   const g=id=>opts[id]||{};
   const SC={};
@@ -234,7 +350,7 @@ function build(opts){
   SC['tea-p3-inception']=scInception(g('tea-p3-inception'));
   SC['tea-p3-wormhole']=scWormhole(g('tea-p3-wormhole'));
   SC['tea-p3-summon']=scSummon();
-  for(const k in SC) if(window.TEA_applyKF) window.TEA_applyKF(SC[k]);
+  for(const k in SC) if(window.TEA_applyKF){ window.TEA_applyKF(SC[k]); kfTidy(SC[k]); }
   return SC;
 }
 const ROWS=[
