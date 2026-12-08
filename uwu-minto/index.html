@@ -99,6 +99,18 @@ svg.arena{display:block;width:100%;max-width:560px;aspect-ratio:46/47;margin:4px
 .opts{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
 .opts label{font-size:13px;display:flex;align-items:center;gap:6px}
 .opts select{font:inherit;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.dmg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px}
+.dmg .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);margin-bottom:6px}
+.dmg .hd b{color:var(--fg)}
+.dmg .tw{overflow-x:auto}
+.dmg table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px}
+.dmg th{font-weight:600;color:var(--muted);text-align:left;padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dmg td{padding:4px 4px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.dmg td.n,.dmg th.n{text-align:right;font-family:var(--font-mono);font-size:11.5px;white-space:nowrap}
+.dmg .ty{font:600 10px var(--font-body);margin-left:4px;padding:0 4px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dmg .ty.p{color:var(--earth);border-color:var(--earth)} .dmg .ty.m{color:var(--purple);border-color:var(--purple)}
+.dmg .none{color:var(--muted)}
+.dmg .src{margin-top:6px;font-size:11px;color:var(--muted)}
 footer{margin-top:22px;font-size:12px;color:var(--muted);max-width:60em}
 footer a{color:var(--accent)}
 
@@ -158,6 +170,7 @@ footer a{color:var(--accent)}
         <ul class="who" id="who"></ul>
         <div class="opts" id="opts"></div>
         <div class="vary" id="vary"></div>
+        <div class="dmg" id="dmg"></div>
       </div>
     </section>
   </div>
@@ -173,6 +186,7 @@ footer a{color:var(--accent)}
 <script src="p2.js"></script>
 <script src="p3.js"></script>
 <script src="p4.js"></script>
+<script src="dmg.js"></script>
 <script>
 (()=>{
 const U=window.UWU,{R,ROLE_CLS}=U;
@@ -235,6 +249,21 @@ function openRow(id,play=!reduce){
   renderInfo(true); render(); syncList(true);
 }
 const stepIdx=()=>U.stepIdx(state.sc,state.t);
+/* 本步傷害技能：原始傷害＝mit.xivtc.com 時間軸參考值（未減傷） */
+const fmtN=v=>v?v.toLocaleString('en-US'):'—';
+const fmtT=t=>t==null?'':`${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}`;
+function renderDmg(sc,i){
+  const box=$('dmg'), D=window.UWU_DMG||{};
+  if(!D[sc.id]){box.innerHTML='';return}
+  const rows=D[sc.id][String(i)]||[];
+  const ty=t=>t==='物理'?'<span class="ty p">物理</span>':t==='魔法'?'<span class="ty m">魔法</span>':t?`<span class="ty">${esc(t)}</span>`:'';
+  box.innerHTML=`<div class="hd"><b>本步傷害技能</b><span>第 ${i+1} 步・${rows.length} 招</span></div>`+
+    (rows.length?`<div class="tw"><table><thead><tr><th class="n">時間</th><th>技能</th><th class="n">原始傷害</th></tr></thead><tbody>${
+      rows.map(e=>`<tr><td class="n">${fmtT(e.tm)}</td><td>${esc(e.nm)}${e.c>1?` ×${e.c}`:''}${ty(e.ty)}</td><td class="n">${fmtN(e.dmg)}</td></tr>`).join('')
+    }</tbody></table></div>`:'<div class="none">這一步沒有會打到人的技能。</div>')+
+    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）。×N＝同一步裡連續 N 次。</div>`;
+}
+
 let lastStep=-1,lastSc=null;
 function renderInfo(force){
   const sc=state.sc, i=stepIdx();
@@ -250,6 +279,7 @@ function renderInfo(force){
   if(state.role){mine=st.who.findIndex(w=>w[0].split(',').includes(state.role));if(mine<0) mine=st.who.findIndex(w=>w[0]==='*')}
   $('who').innerHTML=st.who.map((w,k)=>`<li class="${k===mine?'mine':''}"><span class="rs">${roleBadges(w[0])}</span><span>${esc(w[1])}</span></li>`).join('');
   $('vary').innerHTML=sc.vary&&sc.vary.length?`會變動的地方<ul>${sc.vary.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`:'';
+  renderDmg(sc,i);
   const ob=$('opts');
   if(sc.opts){
     ob.innerHTML='<span style="font-size:13px;color:var(--muted)">模擬情境</span>'+sc.opts.map(o=>`<label>${esc(o.label)}<select id="opt-${sc.id}-${o.id}" data-o="${o.id}">${o.options.map(([v,l])=>`<option value="${v}"${v===o.val?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`).join('');
