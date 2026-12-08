@@ -43,7 +43,7 @@ function scOpen(o={}){
       {d:6.6,n:'分裂・就位',cap:'場邊出現 3 個水圈（不能踩），以「沒有水圈的方向」當作南。\n活水之手分出來（血量平分）。\nMT 把本體沿路拉到南邊場邊；ST 拿手，自己站中央，把手放在中央偏西北。\nD4・H1・D3 各自到西・東・北水圈旁準備引導；其他人到本體後方。\n只打本體，不要用範圍攻擊。',
        who:[['MT','把本體拉到南邊場邊'],['ST','拿手，站中央（手在中央偏西北）'],['D4','西水圈南側外圈'],['H1','東水圈南側外圈'],['D3','北水圈的西南側，內圈線上'],['D1,D2,H2','到本體後方（南）']]}],
     vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）→ 整張圖以缺口當南旋轉`],
-    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])}]});
+    opts:[{id:'set',label:'情形',val:String(o.set!=null?+o.set:1),options:TEA_uniq(window.TEA_PRESETS.p1.map((x,i)=>[String(i),`缺口在${DIRN[x.gap]}`]))}]});
   return sc;
 }
 
@@ -109,7 +109,7 @@ function scSplit(o={}){
       {d:5.4,n:N.pain,cap:'4 隻狩獵人偶出現（污染蒸氣）→ 不處理。\n2 個水圈出現藍色水球，慢慢往王移動（碰到人或王會爆）。\n苦痛之手：本體和手血量差距大會變成大傷害 → 這套打法不調血量，全團開減傷硬吃。\n減傷時機：離別之手前後開、雙死刑時補上；護盾在萬變水波之後。牽制・昏亂・雪仇・武器破壞一律放在「手」身上。',
        who:[['*','全員在南邊疊好，減傷全開'],['MT','繼續拿著兩隻王']]}],
     vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`,'狩獵人偶有 2 種刷新位置（依實戰紀錄）',`出現水球的 2 個水圈（目前：${{nw:'北・西',ne:'北・東',ew:'東・西'}[orbs]}）`],
-    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])},
+    opts:[{id:'set',label:'情形',val:String(o.set!=null?+o.set:1),options:TEA_uniq(window.TEA_PRESETS.p1.map((x,i)=>[String(i),`缺口在${DIRN[x.gap]}`]))},
           {id:'orbs',label:'水球出現',val:orbs,options:[['nw','北・西水圈'],['ne','北・東水圈'],['ew','東・西水圈']]}]});
   return sc;
 }
@@ -144,7 +144,7 @@ function scBurn(o={},prev){
       {d:6.1,n:'ST 拿手',cap:'拉好後 ST 挑釁手。\n本體和手的死刑會同時來 → MT・ST 不要站在一起，各吃各的。',who:[['ST','挑釁手，和 MT 分開站'],['MT','拿本體'],['*','在本體後方輸出']]},
       {d:10,n:'打倒本體',cap:'死刑・人偶的範圍・水球 都避開就好，全員全力輸出。\n第 2 次苦痛之手（約 1:10）之前打倒本體 → 直接進入轉場。',who:[['*','全力輸出']]}],
     vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`],
-    opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])}]});
+    opts:[{id:'set',label:'情形',val:String(o.set!=null?+o.set:1),options:TEA_uniq(window.TEA_PRESETS.p1.map((x,i)=>[String(i),`缺口在${DIRN[x.gap]}`]))}]});
   return sc;
 }
 
@@ -188,12 +188,20 @@ function scLC(o={}){
   }
   /* 巡航驅逐者：奇數背後出劍、從原地向偶數衝鋒 */
   tl.actor({id:'cc',kind:'boss',x:0,y:-25,r:2.2,col:'#8a55d6',n:'巡航',show:[T(206),T(223.4)]});
+  /* 實戰紀錄：巡航出現在奇數號身後（往場中 2 碼）、扇形朝外只打奇數號；
+     衝鋒從巡航所在位置衝到偶數號身上為止（6 場實戰每一發都只命中被點名的人） */
+  const KF=(window.TEA_KF&&window.TEA_KF['tea-lc']&&window.TEA_KF['tea-lc'][set])||null;
+  const at=(k,t)=>{const q=KF&&KF[k]; if(!q||!q.length) return null; return q[Math.max(0,Math.min(q.length-1,Math.round(t)))];};
   for(let n=1;n<=8;n+=2){
-    const a=slot[n], p=P(a,16.6), t1=T(hitT[n]), t2=T(hitT[n+1]);
+    const t1=T(hitT[n]), t2=T(hitT[n+1]);
+    let po=at(num[n],t1)||P(slot[n],18.8), pe=at(num[n+1],t2)||P(slot[n],13.6);
+    const ro=Math.hypot(po[0],po[1])||1, a=(Math.atan2(po[0],-po[1])*180/Math.PI+360)%360;
+    const p=[po[0]*(ro-2)/ro,po[1]*(ro-2)/ro];
+    const dx=pe[0]-p[0], dy=pe[1]-p[1], len=Math.hypot(dx,dy), rc=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
     tl.mv('cc',t1-1.4,.3,p).turn(t1-1.4,a,.3,'cc');
     tl.add({k:'v',t:t1-.9,d:.9,from:'cc',dir:a,arc:90,r:7});
-    tl.turn(t1+.2,(a+180)%360,.3,'cc');
-    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:4.5,h:40,rot:(a+180)%360,front:1});
+    tl.turn(t1+.2,rc,.3,'cc');
+    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:4,h:Math.max(1.5,len+1),rot:rc,front:1});
     tl.add({k:'mk',s:n+' 號',t:t1-1.6,d:1.6,on:num[n],col:'#3a8ee0'});
     tl.add({k:'mk',s:(n+1)+' 號',t:t2-1.6,d:1.6,on:num[n+1],col:'#d04040'});
   }
@@ -207,7 +215,7 @@ function scLC(o={}){
        who:[['*','記住號碼，第 1 發後進起點']]},
       {d:T(207)-T(200.2),n:'跟著砲前進',cap:'砲每 2.2 秒順時針前進 45°，大隊沿中圈（燈泡那圈）跟在砲後面走。\n第 5 發打場中 → 不要往內切。\n1211：1・2 號在起點再過 1 格、3・4 號再過 2 格、5・6 號再過 1 格、7・8 號再過 1 格處理。',
        who:[['*','跟著砲走中圈']]},
-      {d:T(209.6)-T(207),n:'1・2 號',cap:`起點過 1 格（${who(1)}・${who(2)}）。\n奇數站外圈、面向場外（巡航會出現在背後砍扇形），開防擊退。\n偶數站同一條直線的內側、面向巡航吃衝鋒（衝鋒會延伸穿過場中）。\n處理完沿外圈衝刺追上大隊。`,
+      {d:T(209.6)-T(207),n:'1・2 號',cap:`起點過 1 格（${who(1)}・${who(2)}）。\n奇數站外圈、面向場外（巡航會出現在背後砍扇形），開防擊退。\n偶數站同一條直線的內側、面向巡航吃衝鋒（巡航從奇數號身後衝到偶數號身上，只打偶數號）。\n處理完沿外圈衝刺追上大隊。`,
        who:[[who(1),'外圈面向外吃劍（防擊退）'],[who(2),'內側面向巡航吃衝鋒'],['*','繼續跟砲走']]},
       {d:T(214.2)-T(209.6),n:'3・4 號',cap:`再過 2 格（${who(3)}・${who(4)}）。\n常見失誤是少走一格（變成 1111）→ 第 4 發炸完才進去。`,
        who:[[who(3),'外圈吃劍'],[who(4),'內側吃衝鋒'],['*','跟砲走']]},
@@ -217,7 +225,7 @@ function scLC(o={}){
        who:[[who(7),'外圈吃劍'],[who(8),'內側吃衝鋒'],['*','原地等']]},
       {d:3.6,n:N.jkick,cap:'殘暴正義號登場，全體攻擊（正義飛踢）→ 開減傷。',who:[['*','集合，開減傷']]}],
     vary:[`第 1 發的方向（目前：${SN[start]}）。6 場實戰都是順時針`,'號碼分配（隨機）'],
-    opts:[{id:'set',label:'實戰紀錄',val:String(set),options:LCP().map((x,i)=>[String(i),`${x.tag}（${SN[x.start].split(' → ')[0]}）`])}]});
+    opts:[{id:'set',label:'情形',val:String(set),options:TEA_uniq(LCP().map((x,i)=>[String(i),{n:'北邊開始',e:'東邊開始',ne:'東北開始',nw:'西北開始'}[x.start]]))}]});
   return sc;
 }
 

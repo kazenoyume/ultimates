@@ -13,7 +13,7 @@ const pick=(o,k)=>{
   /* 規則版 rS：以實戰 1 的分配、拜火聖禮在南（實戰未出現） */
   if(k==='be'&&o.set==='rS') return ['rS',{...PS('be')[0],rad:'s',tag:'規則版'}];
   const set=o.set!=null?+o.set:1;return [set,PS(k)[set]]};
-const setOpt=(k,set,lab,extra=[])=>({id:'set',label:'實戰紀錄',val:String(set),options:[...PS(k).map((x,i)=>[String(i),x.tag+(lab?'（'+lab(x)+'）':'')]),...extra]});
+const setOpt=(k,set,lab,extra=[])=>({id:'set',label:'情形',val:String(set),options:TEA_uniq([...PS(k).map((x,i)=>[String(i),lab?lab(x):x.tag]),...extra])});
 const COLS={yp:['黃親','#d4a000'],yc:['黃子','#e0b84a'],pp:['紫親','#8a55d6'],pc:['紫子','#a782e0']};
 const SOUTH=Object.fromEntries(R8.map((k,i)=>[k,[r2(-3.6+(i%4)*2.4),r2(6.5+Math.floor(i/4)*2.2)]]));
 const startPos=()=>({...SOUTH,MT:[0,-8.5]});
@@ -162,7 +162,7 @@ function scBeta(o={}){
       {d:T(196)-T(189.4),n:N.rsac,cap:`往南跳的亞歷山大之一會放月環（拜火聖禮）→ 安全點在它腳下（本圖：${RD[1]}邊）。範圍很窄，開衝刺。`,
        who:[['*',`衝到${RD[1]}邊那隻的腳下`]]}],
     vary:['黃／紫、親／子、連線的分配（隨機）',`制導種類（目前：${P.opt==='spread'?'散開':'分攤'}）`,`放月環的那隻（目前：${RD[1]}；東・南・西 3 種，6 場實戰只出現東、西）`],
-    opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`,[['rS','規則版：月環在南（實戰未出現）']])]});
+    opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`,[['rS','散開・月環南']])]});
 }
 
 /* ---------- 神聖大審判（萌神神「3 穿 1」） ---------- */
@@ -214,7 +214,7 @@ function scAJ(o={}){
       {d:T(247)-T(240.2),n:'走進終點・'+N.grace,cap:'第 1 波一炸完，全員從起點走進終點（第 1 波剛炸過的點）。之後第 2、3 波都打不到。\n接著株連：8 人分攤，開減傷。\n簡記：最先炸的是終點，記下來；最後炸的是起點，直接走過去。',
        who:[['*','走進終點，分攤株連']]}],
     vary:[`3 波的順序（目前：範圍 ${ORDN}）`],
-    opts:[{id:'ord',label:'波次順序',val:ord,options:AJORD.map((x,i)=>[x,`情形 ${i+1}：範圍 ${x.split('').join('→')}`])}]});
+    opts:[{id:'ord',label:'波次順序',val:ord,options:AJORD.map((x,i)=>[x,`範圍 ${x.split('').join('→')}`])}]});
 }
 
 /* ---------- 時空干涉・時間牢獄 ---------- */

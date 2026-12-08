@@ -40,12 +40,12 @@ const wbadge=(tl,on,s,t0,t1,col)=>tl.add({k:'badge',on,s,t:t0,d:r2(t1-t0),col,dx
 const SPREAD={MT:[0,-3.4],D1:[2.2,-2.2],H2:[3.6,0],D4:[2.4,2.4],ST:[0,3.4],D2:[-2.4,2.4],H1:[-3.4,0],D3:[-2.3,-2.3]};
 const optsOf=(o,keys)=>{
   const all={
-    set:{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p2.map((x,i)=>[String(i),`${x.tag}（毒給 ${x.nisi==='th'?'TH':'DPS'}・水奶 ${x.wh}・雷 ${x.td}）`])},
+    set:{id:'set',label:'情形',val:String(o.set!=null?+o.set:1),options:TEA_uniq(window.TEA_PRESETS.p2.map((x,i)=>[String(i),`毒給 ${x.nisi==='th'?'TH':'DPS'}・水奶 ${x.wh}・雷 ${x.td}`]))},
     mark:{id:'mark',label:'計數點名',val:o.mark||'D1D2',options:[['D1D2','D1・D2'],['D1D4','D1・D4'],['D3D2','D3・D2'],['D3D4','D3・D4'],['D1D3','D1・D3（換位）'],['D2D4','D2・D4（換位）']]}};
   return keys.map(k=>all[k]);
 };
 const CHN={0:'南北',45:'東北・西南',90:'東西',135:'西北・東南'};
-const share=(o,c)=>[`戰輪在${CHN[c.chak]}兩側場外（共 4 種，6 場實戰出現南北・東西・東北西南）`,`${c.tag}：毒開場給 ${c.nisiTH?'4 名 TH':'4 名 DPS'}、水奶＝${c.WH}、閒奶＝${c.IH}、雷 D＝${c.TD}、一水後拿到水＝${c.WD}（水 D）`];
+const share=(o,c)=>[`戰輪在${CHN[c.chak]}兩側場外（共 4 種，6 場實戰出現南北・東西・東北西南）`,`這次：毒開場給 ${c.nisiTH?'4 名 TH':'4 名 DPS'}、水奶＝${c.WH}、閒奶＝${c.IH}、雷 D＝${c.TD}、一水後拿到水＝${c.WD}（水 D）`];
 
 /* ---------- 開場：散開・非最終審判・系統連接・制導 ---------- */
 function scOpen(o={}){
