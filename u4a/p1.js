@@ -27,7 +27,7 @@ function scOpen(o={}){
   const g=((o.gap!=null?+o.gap:4)*45+180)%360, Q=p=>rotP(p,g), tl=new TL();
   /* 場景時間 0 = 戰鬥 6.0 秒 */
   const init={boss:[0,-5],MT:[0,-9],ST:[-3,-4],H1:[2.6,3.8],H2:[-2.6,3.8],D1:[-1.6,1.2],D2:[1.6,1.2],D3:[-4.2,2.6],D4:[4.2,2.6]};
-  tl.add({k:'v',t:4.6,d:.8,dir:0,arc:90,r:12,col:'tank'});
+  tl.add({k:'v',t:4.6,d:.8,from:'boss',to:'MT',arc:90,r:12,col:'tank'});
   tl.cast(9.3,4.2,N.cascade); rw(tl,13.5,1.6);
   liquidCommon(tl,0,13.5);
   tl.actor(handActor(-2.5,-2.5,{show:[14.6,INF],dir:0}));
