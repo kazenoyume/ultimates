@@ -111,6 +111,11 @@ svg.arena{display:block;width:100%;max-width:560px;aspect-ratio:46/47;margin:4px
 .dmg .ty.p{color:var(--earth);border-color:var(--earth)} .dmg .ty.m{color:var(--purple);border-color:var(--purple)}
 .dmg .none{color:var(--muted)}
 .dmg .src{margin-top:6px;font-size:11px;color:var(--muted)}
+.dmg .x{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:2px}
+.dmg .dg{font:600 10px var(--font-body);padding:0 5px;border-radius:4px;border:1px dashed var(--muted);color:var(--muted);white-space:nowrap}
+.dmg td.sk{min-width:6.5em}
+.dmg td.sk .dg{margin-left:4px}
+.dmg tr.dodge td.n:last-child{color:var(--muted)}
 footer{margin-top:22px;font-size:12px;color:var(--muted);max-width:60em}
 footer a{color:var(--accent)}
 
@@ -186,7 +191,7 @@ footer a{color:var(--accent)}
 <script src="p2.js"></script>
 <script src="p3.js"></script>
 <script src="p4.js"></script>
-<script src="dmg.js"></script>
+<script src="dmg.js?v=20261208d"></script>
 <script>
 (()=>{
 const U=window.UWU,{R,ROLE_CLS}=U;
@@ -249,19 +254,23 @@ function openRow(id,play=!reduce){
   renderInfo(true); render(); syncList(true);
 }
 const stepIdx=()=>U.stepIdx(state.sc,state.t);
-/* 本步傷害技能：原始傷害＝mit.xivtc.com 時間軸參考值（未減傷） */
+/* 本步傷害技能：原始傷害＝mit.xivtc.com 時間軸參考值（未減傷）；dg＝閃避招式、x＝連發次數、dtx＝原始傷害欄改顯示的文字 */
 const fmtN=v=>v?v.toLocaleString('en-US'):'—';
-const fmtT=t=>t==null?'':`${Math.floor(t/60)}:${String(Math.round(t%60)).padStart(2,'0')}`;
+const fmtT=fmt;   /* 和左側時間軸列表同一套（頁面時間、無條件捨去） */
 function renderDmg(sc,i){
-  const box=$('dmg'), D=window.UWU_DMG||{};
-  if(!D[sc.id]){box.innerHTML='';return}
-  const rows=D[sc.id][String(i)]||[];
+  const box=$('dmg'), D=(window.UWU_DMG||{})[sc.id];
+  if(!D){box.innerHTML='';return}
+  /* 蠻神召喚：順序可切換 → 以步驟名稱裡的蠻神名（'@伊弗利特' 等）挑資料 */
+  const pk=Object.keys(D).find(k=>k[0]==='@'&&sc.steps[i].n.includes(k.slice(1)));
+  const rows=D[String(i)]||(pk?D[pk]:[]);
   const ty=t=>t==='物理'?'<span class="ty p">物理</span>':t==='魔法'?'<span class="ty m">魔法</span>':t?`<span class="ty">${esc(t)}</span>`:'';
-  box.innerHTML=`<div class="hd"><b>本步傷害技能</b><span>第 ${i+1} 步・${rows.length} 招</span></div>`+
+  const dg='<span class="dg" title="有施放，但正常處理沒人會被打到">閃避</span>';
+  const nd=rows.filter(e=>e.dg).length;
+  box.innerHTML=`<div class="hd"><b>本步傷害技能</b><span>第 ${i+1} 步・${rows.length} 招${nd?`（閃避 ${nd}）`:''}</span></div>`+
     (rows.length?`<div class="tw"><table><thead><tr><th class="n">時間</th><th>技能</th><th class="n">原始傷害</th></tr></thead><tbody>${
-      rows.map(e=>`<tr><td class="n">${fmtT(e.tm)}</td><td>${esc(e.nm)}${e.c>1?` ×${e.c}`:''}${ty(e.ty)}</td><td class="n">${fmtN(e.dmg)}</td></tr>`).join('')
-    }</tbody></table></div>`:'<div class="none">這一步沒有會打到人的技能。</div>')+
-    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）。×N＝同一步裡連續 N 次。</div>`;
+      rows.map(e=>`<tr${e.dg?' class="dodge"':''}><td class="n">${fmtT(e.tm)}</td><td class="sk">${esc(e.nm)}${e.x?`<span class="x">×${e.x}</span>`:''}${ty(e.ty)}${e.dg?dg:''}</td><td class="n">${e.dtx?esc(e.dtx):fmtN(e.dmg)}</td></tr>`).join('')
+    }</tbody></table></div>`:'<div class="none">這一步沒有傷害技能。</div>')+
+    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）；「—」＝查無可信數字；「閃避」＝有施放、正常處理沒人會被打到的招式；×N＝同一步裡 N 次。</div>`;
 }
 
 let lastStep=-1,lastSc=null;
