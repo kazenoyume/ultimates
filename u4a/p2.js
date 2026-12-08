@@ -134,7 +134,7 @@ function scOpen(o={}){
   tl.add({k:'tx',t:T(252),d:4.5,x:0,y:0,s:N.chakram+'：不要站在兩個戰輪的連線上'});
   /* 4. 圈爆炸後 → 全員同時回八方（光子砲・一傳） */
   for(const k of R8) M(k,T(260.6),SP[k],1.6);
-  tl.cast(T(259.5),3,N.photon,'巡航驅逐者'); rw(tl,T(262.5),1);
+  tl.cast(T(259.5),3.4,N.photon,'巡航驅逐者'); rw(tl,T(262.9),1);   /* FFLogs 4837：262.9 */
   tl.add({k:'tx',t:T(262.5),d:2,x:0,y:-7,s:'全員 HP 剩 1 → 補滿'});
   const side=CHN[(c.chak+90)%180]||'';
   return done({id:'tea-p2-open',title:'開場・非最終審判・制導',init,tl,
@@ -359,7 +359,7 @@ function scQueue(o={},prev){
   passTe(tl,c,4,T);
   tl.cast(T(348.5),6,N.prop,'巡航驅逐者'); tl.add({k:'box',t:T(353.8),d:.8,from:'cc',w:9,h:2.5,rot:0,front:1,col:'#8a55d6'});   /* 強風被冰牢擋住：冰牢後面安全（實戰沒人被打到） */
   tl.add({k:'tx',t:T(352),d:3,x:-5,y:-2,s:'躲在冰牢後面'});
-  tl.cast(T(351.6),5,N.gavel,'殘暴正義號'); rw(tl,T(356.5),1);
+  tl.cast(T(351.6),5.7,N.gavel,'殘暴正義號'); rw(tl,T(357.3),1);   /* FFLogs 483C：357.3 */
   return done({id:'tea-p2-queue',title:'四傳排隊・終審閉庭',init,tl,
     steps:[
       {d:r2(tTH),n:'DPS 先排',cap:`【注意】這套是「DPS 先排」：三水結束後 4 名 DPS 同時到冰牢北側，沿西邊場邊排成一列，TH 之後再過去重疊。
@@ -387,7 +387,7 @@ function scEnd(prev){
   /* 1. 終審閉庭後：MT 把正義號拉到巡航旁（兩隻王並排），兩坦到王的西南側；其他人原地 */
   M('bj',T(359.5),BJP,2); tl.turn(T(359.5),45,2,'bj'); tl.turn(T(359.5),45,1,'cc');
   M('MT',T(359.5),TK.MT); M('ST',T(359.5),TK.ST);
-  tl.cast(T(363.8),3,N.photon,'巡航驅逐者');
+  tl.cast(T(363.8),4.1,N.photon,'巡航驅逐者'); rw(tl,T(367.9),1);   /* FFLogs 4837：367.9 全員 HP 剩 1 */
   tl.cast(T(370.8),4.7,N.punch,'殘暴正義號'); tl.add({k:'c',t:T(373.8),d:1.7,on:'MT',r:3,col:'tank',share:1});   /* FFLogs 4847：375.5 MT・ST */
   /* 2. 超級跳躍：D3 一步到東邊場邊；正義號跳過去 */
   const JP=[18,-2], JD=[15.5,-7];
@@ -399,11 +399,11 @@ function scEnd(prev){
   tl.add({k:'v',t:T(383),d:4,x:JP[0],y:JP[1],dir:90,arc:90,r:8});
   /* 3. 結束後正義號回到 MT 旁、D3 回隊列位置 */
   tl.mv('bj',T(387.2),3,BJP); tl.turn(T(387.2),45,.5,'bj'); tl.mv('D3',T(387.2),5,init.D3);
-  tl.cast(T(392),3,N.whirl,'巡航驅逐者'); rw(tl,T(395),1); rw(tl,T(403.1),1);
+  tl.cast(T(391.8),4,N.whirl,'巡航驅逐者'); rw(tl,T(395.8),1); tl.cast(T(400.2),4,N.whirl,'巡航驅逐者'); rw(tl,T(404.2),1);   /* FFLogs 49C2：395.8／404.2（打比較久才會出現） */
   tl.add({k:'tx',t:T(405),d:8,x:0,y:8,s:'兩隻同時打倒（約 3:38 前）'});
   return done({id:'tea-p2-end',title:'雙王收尾',init,tl,
     steps:[
-      {d:T(371),n:N.photon,cap:'終審閉庭後：MT 把正義號拉到巡航旁邊（兩隻王並排在冰牢附近），MT・ST 到王的西南側並排。\n其他人留在冰牢北側原本的隊列位置輸出（離兩坦 8 碼以上）。',who:[['MT,ST','王的西南側並排'],['*','冰牢北側原地輸出']]},
+      {d:T(371),n:N.photon,cap:'光子砲（全體，全員 HP 剩 1）。\n終審閉庭後：MT 把正義號拉到巡航旁邊（兩隻王並排在冰牢附近），MT・ST 到王的西南側並排。\n其他人留在冰牢北側原本的隊列位置輸出（離兩坦 8 碼以上）。',who:[['MT,ST','王的西南側並排'],['*','冰牢北側原地輸出']]},
       {d:T(377)-T(371),n:N.punch,cap:'雙重火箭拳擊：只打 MT・ST，兩坦並排分攤（其他人在北側，不會被打到）。\nD3 在拳擊前出發，一步跑到東邊場邊準備引導超級跳躍。',who:[['MT,ST','並排分攤'],['D3','往東邊場邊'],['*','原地輸出']]},
       {d:T(386)-T(377),n:N.jump+'・'+N.apoc,cap:'超級跳躍跳最遠的人（6 場實戰都是 D3 在東邊場邊引導），正義號落地後朝外連續扇形（末世宣言）→ D3 往北跨出扇形。',who:[['D3','東邊場邊引導跳躍，之後往北跨一步'],['*','原地']]},
       {d:T(414)-T(386),n:N.whirl+'・擊倒',cap:'正義號回到兩坦旁、D3 回來。龍捲風 2 次（全體）。\n兩隻要差不多同時打倒：正義號先倒 → 立刻死刑判決；巡航先倒 → 黑暗命運。',who:[['*','血量對齊後一起打倒']]}],vary:[]});
@@ -445,7 +445,7 @@ const ROWS=[
  {id:'tea-p2-queue',t:at(340),n:'DPS 先排（依判決色）',sc:'tea-p2-queue',st:0,note:'注意：這套是 DPS 先排，TH 再過去重疊'},
  {id:'tea-p2-pass4',t:at(346),n:'四傳（TH 過去重疊）',sc:'tea-p2-queue',st:1},
  {id:'tea-p2-gavel',t:at(356.5),n:N.prop+'・'+N.gavel,sc:'tea-p2-queue',st:2},
- {id:'tea-p2-photon-2',t:at(366.8),n:N.photon,tag:'tank',sc:'tea-p2-end',st:0},
+ {id:'tea-p2-photon-2',t:at(367.9),n:N.photon,tag:'raid',sc:'tea-p2-end',st:0},
  {id:'tea-p2-punch',t:at(375.5),n:N.punch,tag:'tank',sc:'tea-p2-end',st:1},
  {id:'tea-p2-jump',t:at(382.1),n:N.jump+'・'+N.apoc,sc:'tea-p2-end',st:2},
  {id:'tea-p2-kill',t:at(403.1),n:N.whirl+'・同時擊倒',tag:'enrage',sc:'tea-p2-end',st:3,note:'死刑判決 3:38／黑暗命運 3:48'},

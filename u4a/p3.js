@@ -218,7 +218,7 @@ function scWormhole(o={}){
   eO.forEach((r,i)=>ENU[r]=[7*OUT[r],same?(i?1.2:-1.2):0]);
   for(const r of R8) go(r,T(671),ENU[r]);
   for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:4,ghost:1,col:'#e0b000',grp:1});
-  tl.cast(T(678.9),4,N.holy,'至尊亞歷山大'); rw(tl,T(682.9),1); rw(tl,T(690),1);
+  tl.cast(T(679.2),4,N.holy,'至尊亞歷山大'); rw(tl,T(683.2),1); rw(tl,T(690.4),1);   /* FFLogs 4A83：683.2／690.4 */
   return done({id:'tea-p3-wormhole',title:N.wormhole+'（34 固定）',init,tl,
     steps:[
       {d:T(641.7),n:N.wormhole+'・'+N.lc,cap:`亞歷山大固定出現在南邊。正義號和巡航在北邊的兩個斜角（本圖：正義號在${bjNW?'西北':'東北'}）。\n限制器減檔：1～8 號點名（奇數＝阿爾法之劍、偶數＝衝鋒）。`,who:[['*','場中']]},
@@ -245,9 +245,11 @@ function scSummon(){
   tl.actor(BJ(-8,-6,{dir:90,show:[T(705),INF]})); tl.actor(CC(8,-6,{dir:270,show:[T(705),INF]}));
   tl.add({k:'tx',t:T(706),d:10,x:0,y:0,s:'正義旋風＋水波 → 打倒兩隻'});
   tl.each({MT:[-8,-9],ST:[8,-9],H1:[-2,2],H2:[2,2],D1:[-6,-3],D2:[6,-3],D3:[-3,4],D4:[3,4]},T(706),2);
+  /* FFLogs：4876 正義旋風 706.2（全體）；4877 水波 711.3 起每 3 秒一次全體，直到兩隻被打倒 */
+  rw(tl,T(706.2),1); for(let t=711.3;t<716;t+=3.03) rw(tl,T(t),.9);
   return done({id:'tea-p3-summon',title:N.summon,init,tl,
     steps:[{d:T(700),n:N.summon,cap:'百萬神聖後召喚亞歷山大，進入三體（正義號＋巡航再次登場）。',who:[['*','準備']]},
-           {d:T(716)-T(700),n:N.jstorm+'・擊倒',cap:'正義旋風與水波 → 打倒正義號和巡航（約 4:07 前，否則黑暗命運）。\n之後亞歷山大的神聖審判演出 → 進入 P4。',who:[['MT,ST','各拉一隻'],['*','輸出']]}],vary:[]});
+           {d:T(716)-T(700),n:N.jstorm+'・擊倒',cap:'正義旋風（全體）→ 之後每 3 秒一次水波（全體），直到兩隻被打倒 → 開好減傷、治療持續補。\n打倒正義號和巡航（約 4:07 前，否則黑暗命運）。\n之後亞歷山大的神聖審判演出 → 進入 P4。',who:[['MT,ST','各拉一隻'],['*','輸出']]}],vary:[]});
 }
 
 function build(opts){
