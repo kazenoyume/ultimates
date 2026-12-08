@@ -65,7 +65,7 @@ function scFW(o={}){
 
 /* ---------- 未來觀測 α／未來確定 α ---------- */
 const RING=[[-21.7,-9],[-9,-21.7],[9,-21.7],[21.7,-9]];
-function crossAt(tl,t,p){const a=angTo(p,[0,0]);tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:7,h:60,rot:a});tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:7,h:60,rot:(a+90)%360})}
+function crossAt(tl,t,p){const a=angTo(p,[0,0]);tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:16,h:60,rot:a});tl.add({k:'box',t,d:.8,x:p[0],y:p[1],w:16,h:60,rot:(a+90)%360})}
 function scAlpha(o={}){
   const [set,P]=pick(o,'al'), tl=new TL(), T=t=>r2(t-50);
   const sx=P.safe==='w'?-1:1, north=[r2(7.2*sx),-16];

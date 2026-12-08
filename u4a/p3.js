@@ -130,8 +130,8 @@ function scInception(o={}){
   tl.add({k:'te',a:S.far[0],b:S.far[1],t:T(578),d:T(589.1)-T(578),col:'#3a8ee0'});
   tl.add({k:'c',t:T(588.4),d:.8,on:S.shared,r:3.5,share:1,col:'#d4a000'});
   tl.actor(AL(...end,{id:'alE',dir:(eAbs+180)%360,show:[T(588),T(593)]}));
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:eAbs});
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:7,h:60,rot:(eAbs+90)%360});
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:60,rot:eAbs});
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:60,rot:(eAbs+90)%360});
   /* 十字聖禮後：巡航在中央、正義號在西；3 刀＝H1 北・H2 南・禁止 DPS 西；ST 東牆吃超級跳躍；其他 4 人在巡航東側一起 */
   const blueD=S.far.find(r=>r[0]==='D');
   tl.actor(CC(0,0,{dir:0,show:[T(592),T(599)]}));
@@ -197,13 +197,14 @@ function scWormhole(o={}){
   tl.add({k:'v',t:T(653.3),d:5.6,from:'bj',dir:(Math.atan2(-bjLand[0],bjLand[1])*180/Math.PI+360)%360,arc:40,r:27,col:'#d4582a'});
   /* 十字聖禮（亞歷山大在南） */
   tl.cast(T(651.9),6,N.sacrament,'至尊亞歷山大');
-  tl.add({k:'box',t:T(657.2),d:.9,x:0,y:22,w:7,h:60,rot:0}); tl.add({k:'box',t:T(657.2),d:.9,x:0,y:20,w:7,h:60,rot:90});
+  tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:60,rot:0}); tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:60,rot:90});   /* FFLogs 4857：亞歷山大在 (0,21.5)，十字寬 16（6 場最近的人 8.1 碼沒被打到） */
   /* 第 1 次懺悔區（5・6）→ 踩完到北邊紅圈 */
   go(num[5],T(653.8),VW,1.4); go(num[6],T(653.8),VE,1.4);
   go(num[5],T(655.7),NW); go(num[6],T(655.7),NE);
   /* 第 2 次懺悔區（7・8）→ 踩完到南邊紅圈；1・2 號讓出北邊紅圈到場邊等；3・4 號讓出南邊紅圈到場邊 */
   go(num[7],T(658),VW,1.4); go(num[8],T(658),VE,1.4);
-  go(num[1],T(658),WN); go(num[2],T(658),EN); go(num[3],T(658),WS); go(num[4],T(658),ES);
+  go(num[1],T(658),WN); go(num[2],T(658),EN);
+  go(num[3],T(655.5),WS); go(num[4],T(656.8),ES,1.3);   /* 3・4 號處理完劍／衝鋒馬上讓出南邊紅圈（聖禮十字寬 16，南邊紅圈離十字只有 8 碼） */
   go(num[7],T(659.8),SW); go(num[8],T(659.8),SE);
   /* 第 3 次懺悔區（1・2） */
   go(num[1],T(662),VW); go(num[2],T(662),VE);
