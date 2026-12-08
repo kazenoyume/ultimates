@@ -113,12 +113,14 @@ function scSplit(o={}){
   tl.add({k:'tx',t:9.8,d:1.6,x:0,y:4,s:N.parting+'：少量傷害'});
   /* 萬變水波（FFLogs 6 場）：
      第 1 次 49B5 讀條 33.4→36.4：預兆在讀條開始（7.6）就朝最近的人定住 → 引導的人看到預兆後橫移躲開，6 場都沒人被打到。
-     第 2 次 49B6 38.5 判定（12.7）：沒預兆、朝當下最近的人、射程很長（約 35 碼、寬約 30°）。
+     第 2 次 49B6 38.5 判定（12.7）：沒預兆、朝當下最近的人、射程很長（FFLogs：33.9 碼處仍被打到）。
+     扇形寬度：萌神神圖約 20°；FFLogs 夾值 17°～31°（第 2 次偏 8.6° 仍被打到、第 1 次偏 18° 沒被打到）→ 兩次都畫 20°。
+     第 1 次（有預兆）長度依萌神神圖約 18 碼。
        北水圈的這道沿著跑回人群的 D3 一路打到後方人群 → 6 場都是 8 人各吃 1 下（全員易傷 4 秒），屬於打法內的正常傷害。 */
   const bait={n:'D3',e:'H1',w:'D4'};
   for(const k in POOLS){const p=POOLS[k];
-    tl.add({k:'v',t:7.6,d:3.1,x:p[0],y:p[1],lockTo:bait[k],lockT:7.6,dir:0,arc:25,r:13});
-    tl.add({k:'v',t:11.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:30,r:35,ghost:1,...(k==='n'?{grp:1}:{})});}
+    tl.add({k:'v',t:7.6,d:3.1,x:p[0],y:p[1],lockTo:bait[k],lockT:7.6,dir:0,arc:20,r:18});
+    tl.add({k:'v',t:11.4,d:1.3,x:p[0],y:p[1],to:bait[k],arc:20,r:35,ghost:1,...(k==='n'?{grp:1}:{})});}
   /* 9.4：H1・D4 橫移（往水圈內側）＝躲第 1 次、同時引導第 2 次；D3 同時經場中跑回本體後方 */
   go(tl,'H1',9.4,S.H1,S.H1s); go(tl,'D4',9.4,S.D4,S.D4s); go(tl,'D3',9.4,S.D3b,S.D3);
   /* 雙死刑 37.7（11.7） */
@@ -224,7 +226,8 @@ function scLC(o={}){
     if(T(back)+1.5<=T(224)) tl.mv(k,T(back),1.5,at(cur));   /* 7・8 號處理完直接去集合點（不先回人群） */
     for(const [t,a] of CROWD) if(t>back) tl.mv(k,T(t),1.5,at(a));
   }
-  /* 巡航驅逐者：出現在奇數號身後（往場中 2 碼）、扇形朝外只打奇數號；衝鋒是從巡航往偶數號方向、貫穿全場的長直線
+  /* 範圍（萌神神圖量）：阿爾法之劍 90° 扇形半徑約 21 碼；超級摧毀者衝擊寬約 7 碼（FFLogs：旁邊 4.8 碼外沒被打到）。
+     巡航驅逐者：出現在奇數號身後（往場中 2 碼）、扇形朝外只打奇數號；衝鋒是從巡航往偶數號方向、貫穿全場的長直線
      → 奇數略偏右、偶數略偏左，直線才會斜離人群（巴哈 1211 奇數偶數重點 1） */
   tl.actor({id:'cc',kind:'boss',x:0,y:-25,r:2.2,col:'#8a55d6',n:'巡航',show:[T(206),T(223.4)]});
   for(let n=1;n<=8;n+=2){
@@ -234,9 +237,9 @@ function scLC(o={}){
     const p=[po[0]*(ro-2)/ro,po[1]*(ro-2)/ro];
     const dx=pe[0]-p[0], dy=pe[1]-p[1], len=Math.hypot(dx,dy), rc=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
     tl.mv('cc',t1-1.4,.3,p).turn(t1-1.4,a,.3,'cc');
-    tl.add({k:'v',t:t1-.9,d:.9,from:'cc',dir:a,arc:90,r:7});
+    tl.add({k:'v',t:t1-.9,d:.9,from:'cc',dir:a,arc:90,r:21});
     tl.turn(t1+.2,rc,.3,'cc');
-    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:5,h:40,rot:rc,front:1});
+    tl.add({k:'box',t:t2-.9,d:.9,from:'cc',w:7,h:40,rot:rc,front:1});
     tl.add({k:'mk',s:n+' 號',t:t1-1.6,d:1.6,on:num[n],col:'#3a8ee0'});
     tl.add({k:'mk',s:(n+1)+' 號',t:t2-1.6,d:1.6,on:num[n+1],col:'#d04040'});
   }

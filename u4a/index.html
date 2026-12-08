@@ -113,6 +113,9 @@ svg.arena{display:block;width:100%;max-width:560px;aspect-ratio:46/47;margin:4px
 .dmg .ty{font:600 10px var(--font-body);margin-left:4px;padding:0 4px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .dmg .ty.p{color:var(--earth);border-color:var(--earth)} .dmg .ty.m{color:var(--purple);border-color:var(--purple)}
 .dmg .none{color:var(--muted)}
+.dmg .x{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:2px}
+.dmg .dg{font:600 10px var(--font-body);padding:0 5px;border-radius:4px;border:1px dashed var(--muted);color:var(--muted);white-space:nowrap}
+.dmg tr.dodge td.n:last-child{color:var(--muted)}
 .dmg .src{margin-top:6px;font-size:11px;color:var(--muted)}
 footer{margin-top:22px;font-size:12px;color:var(--muted);max-width:60em}
 footer a{color:var(--accent)}
@@ -195,7 +198,7 @@ footer a{color:var(--accent)}
 <script src="p2.js?v=20261208n"></script>
 <script src="p3.js?v=20261208n"></script>
 <script src="p4.js?v=20261208n"></script>
-<script src="dmg.js?v=20261208n"></script>
+<script src="dmg.js?v=20261208p"></script>
 <script>
 (()=>{
 const U=window.UWU,{R,ROLE_CLS}=U;
@@ -266,13 +269,14 @@ function renderDmg(sc,i){
   if(!L){box.innerHTML='';return}
   const s0=sc.starts[i], s1=i<sc.starts.length-1?sc.starts[i+1]:Infinity;
   const rows=L.filter(e=>e.t>=s0-.05&&e.t<s1-.05);
-  const who=n=>n>=8?'全體':n===1?'1 人':`${n} 人`;
+  const who=e=>e.dg?'<span class="dg" title="有施放，但正常處理沒人會被打到">閃避</span>':e.n>=8?'全體':e.n===1?'1 人':`${e.n} 人`;
   const ty=t=>t==='物理'?'<span class="ty p">物理</span>':t==='魔法'?'<span class="ty m">魔法</span>':t?`<span class="ty">${esc(t)}</span>`:'';
+  const val=e=>e.dtx?esc(e.dtx):e.nm==='光子砲'?'HP 剩 1':fmtN(e.dmg);
   box.innerHTML=`<div class="hd"><b>本步傷害技能</b><span>第 ${i+1} 步・${rows.length} 招</span></div>`+
     (rows.length?`<div class="tw"><table><thead><tr><th class="n">秒</th><th>技能</th><th>對象</th><th class="n">原始傷害</th></tr></thead><tbody>${
-      rows.map(e=>`<tr data-t="${e.t}"><td class="n">${e.t.toFixed(1)}</td><td class="sk">${esc(e.nm)}${ty(e.ty)}</td><td class="w">${who(e.n)}</td><td class="n">${e.nm==='光子砲'?'HP 剩 1':fmtN(e.dmg)}</td></tr>`).join('')
-    }</tbody></table></div>`:'<div class="none">這一步沒有會打到人的技能。</div>')+
-    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）。時間：FFLogs 6 場實際施放時間。</div>`;
+      rows.map(e=>`<tr data-t="${e.t}"${e.dg?' class="dodge"':''}><td class="n">${e.t.toFixed(1)}</td><td class="sk">${esc(e.nm)}${e.x?`<span class="x">×${e.x}</span>`:''}${ty(e.ty)}</td><td class="w">${who(e)}</td><td class="n">${val(e)}</td></tr>`).join('')
+    }</tbody></table></div>`:'<div class="none">這一步沒有傷害技能。</div>')+
+    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）；「—」＝查無可信數字；神聖大審判為 FFLogs 被打到的實例。時間：FFLogs 6 場實際施放時間。「閃避」＝有施放、正常處理沒人會被打到的招式。</div>`;
 }
 function markDmgNow(){const tb=$('dmg').querySelector('tbody');if(!tb) return;tb.querySelectorAll('tr').forEach(r=>{const t=+r.dataset.t;r.classList.toggle('now',state.t>=t-.8&&state.t<=t+.6)})}
 let lastStep=-1,lastSc=null;

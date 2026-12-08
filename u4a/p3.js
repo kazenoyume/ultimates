@@ -49,15 +49,15 @@ function scStasis(o={}){
      先後順序照該場 FFLogs（每人都只吃 1 下） */
   const ORD=[[['D3','H1','ST'],['H2','D1']],[['MT','D4','D2'],['D1','H2']],[['D3','H1','MT'],['H2','D2']],[['H2','D1','D3'],['MT','D4']],[['H2','D4','D1'],['ST','D2']],[['ST','D4','H1'],['H2','D2']]][set];
   const swords=ORD?ORD[0]:bjL?[S.near[0],S.near[1],farIn]:[S.none[0],S.none[1],farIn], flares=ORD?ORD[1]:bjL?[S.none[0],S.none[1]]:[S.near[0],S.near[1]];
-  [505.1,506.1,507.2].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',to:swords[i],arc:90,r:12}));
-  [505.2,507.4].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:flares[i],arc:90,r:12,col:'#d4582a'}));
+  [505.1,506.1,507.2].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',to:swords[i],arc:90,r:25}));   /* 阿爾法之劍：90° 扇形、射程 25（遊戲資料 4834/486B；萌神神圖約 23） */
+  [505.2,507.4].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:flares[i],arc:90,r:40,col:'#d4582a'}));   /* 大火炎放射：90° 扇形、射程 100（打到場邊） */
   /* 亞歷山大回中・神罰射線（ST 無敵）：ST 北側、其他 7 人一起到南側（兩排） */
   tl.actor(AL(0,0,{id:'al2',dir:0,show:[T(511.4),INF]}));
   const HEAT={ST:[0,-6],MT:[-2.4,6.5],H1:[0,6.5],H2:[2.4,6.5],D1:[-3.6,8.6],D2:[-1.2,8.6],D3:[1.2,8.6],D4:[3.6,8.6]};
   for(const r of R8) go(r,T(511),HEAT[r]);
-  tl.cast(T(516.5),5,N.heat,'至尊亞歷山大'); tl.add({k:'c',t:T(520.8),d:.7,on:'ST',r:6});
+  tl.cast(T(516.5),5,N.heat,'至尊亞歷山大'); tl.add({k:'c',t:T(520.8),d:.7,on:'ST',r:5});   /* 神罰射線 半徑 5 */
   badge(tl,'ST','無敵',T(520),T(530));
-  [524.6,526.7,528.8].forEach(t=>tl.add({k:'v',t:T(t)-.6,d:.6,x:0,y:0,to:'ST',arc:120,r:20}));
+  [524.6,526.7,528.8].forEach(t=>tl.add({k:'v',t:T(t)-.6,d:.6,x:0,y:0,to:'ST',arc:90,r:24}));   /* 神聖火焰：90° 扇形、射程約 24（萌神神圖；FFLogs 偏 68° 的人沒中） */
   const left=bjL?'正義號':'巡航', right=bjL?'巡航':'正義號';
   return done({id:'tea-p3-stasis',title:N.stasis+'（腦死）',init,tl,
     steps:[
@@ -97,9 +97,10 @@ function scInception(o={}){
     tl.actor({id:'orb'+i,kind:'orb',x:OS[i][0],y:OS[i][1],r:1.4,col:'#4fd18b',show:[T(552),te]});
     tl.add({k:'te',a:'orb'+i,b:r,t:T(552),d:r2(te-T(552)),col:'green'});
     tl.mv('orb'+i,T(552.5),r2(te-T(552.5)),OP[i]);
-    tl.add({k:'pool',t:te,d:r2(T(586)-te),x:OP[i][0],y:OP[i][1],r:3,col:'#4fd18b',safe:1})});   /* 綠圈對玩家無害（FFLogs），只有真心不能碰 */
+    tl.add({k:'c',t:te-.5,d:.5,on:r,r:6,col:'#4fd18b'});   /* 以太炸彈 半徑 6 */
+    tl.add({k:'pool',t:te,d:r2(T(586)-te),x:OP[i][0],y:OP[i][1],r:5,col:'#4fd18b',safe:1})});   /* 綠圈對玩家無害（FFLogs），只有真心不能碰 */
   tl.cast(T(549.4),3,N.crystal,'至尊亞歷山大');
-  S.cry.forEach(r=>tl.add({k:'c',t:T(556.6),d:1.6,on:r,r:4}));   /* 結晶落在被點名的人腳下 */
+  S.cry.forEach(r=>tl.add({k:'c',t:T(556.6),d:1.6,on:r,r:5}));   /* 結晶落在被點名的人腳下 */
   S.cry.forEach((r,i)=>tl.actor({id:'cry'+i,x:CP[i][0],y:CP[i][1],r:1,col:'#9ad0ff',n:'結晶',show:[T(558.2),T(586)]}));
   /* 真心：從夏諾雅往亞歷山大方向直線移動、碰 4 個結晶後停住，之後飄到亞歷山大要再出現的位置 */
   const end=pol(eAbs,21.5);
@@ -107,15 +108,16 @@ function scInception(o={}){
   tl.mv('heart',T(558.5),4,F([0,9])); tl.mv('heart',T(583),3,end);
   /* 集合點（臨時北・正義號那側＝臨時西北綠圈上），8 格 3×3 */
   const G=F([-13,-13]), GS=r=>{const i=R8.indexOf(r);return [r2(G[0]+(i%3-1)*1.1),r2(G[1]+(Math.floor(i/3)-1)*1.1*sy)]};
-  /* 結晶放完：放結晶的 4 人直接跑到集合點（遠離結晶；綠球都爆完才會到，不會碰到球） */
-  S.cry.forEach(r=>go(r,T(558.4),GS(r)));
+  /* 結晶放完：放結晶的 4 人跑到集合點（遠離結晶） */
+  /* 以太炸彈半徑 6：集合點那顆（臨時西北）T561 爆 → 離得近的人放慢一點，爆的時候還在 6 碼外 */
+  S.cry.forEach(r=>{const g=GS(r),L=dist(go.cur[r],g); go(r,T(558.4),g,r2(Math.max(L/6,2.65/(1-9.5/L))))});
   /* 綠球爆完：兩坦到火的位置（MT 正義號正前方、ST 正義號臨時南側），其他人到集合點 */
   const TK={MT:[-18.3,0],ST:F([-17.5,8])};
   for(const r of R8) go(r,T(563.6),TK[r]||GS(r));
   /* 場中（偏真心那側）等時空潛行：兩排 */
   const GP={MT:[-3.6,4],ST:[-1.2,4],H1:[1.2,4],H2:[3.6,4],D1:[-3.6,6],D2:[-1.2,6],D3:[1.2,6],D4:[3.6,6]};
   /* 大火炎放射 3 下（486F 後 32.4／34.6／36.9 秒）：MT・ST・集合點 6 人一起吃；兩坦吃完約 1～1.5 秒就到場中 */
-  [570.3,572.5,574.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:['MT','ST','H1'][i],arc:90,r:20,col:'#d4582a',grp:i===2?1:0}));
+  [570.3,572.5,574.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.7,d:.7,from:'bj',to:['MT','ST','H1'][i],arc:90,r:40,col:'#d4582a',grp:i===2?1:0}));
   go('MT',T(570.6),F(GP.MT)); go('ST',T(572.8),F(GP.ST));
   for(const r of R8) if(r!=='MT'&&r!=='ST') go(r,T(575.2),F(GP[r]));
   /* 時空潛行 debuff → 以真心終點為 12 點：9 點＝兩坦＋集團罪、3 點＝其他 */
@@ -128,10 +130,10 @@ function scInception(o={}){
   nine.forEach((r,i)=>go(r,T(583.3),[r2(L[0]+LS[i][0]),r2(L[1]+LS[i][1])]));      /* 真心一開始移動就看得出終點 → 全員一起就位 */
   three.forEach((r,i)=>go(r,T(583.3),[r2(Rr[0]+RS[i][0]),r2(Rr[1]+RS[i][1])]));
   tl.add({k:'te',a:S.far[0],b:S.far[1],t:T(578),d:T(589.1)-T(578),col:'#3a8ee0'});
-  tl.add({k:'c',t:T(588.4),d:.8,on:S.shared,r:3.5,share:1,col:'#d4a000'});
+  tl.add({k:'c',t:T(588.4),d:.8,on:S.shared,r:4,share:1,col:'#d4a000'});
   tl.actor(AL(...end,{id:'alE',dir:(eAbs+180)%360,show:[T(588),T(593)]}));
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:60,rot:eAbs});
-  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:60,rot:(eAbs+90)%360});
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:200,rot:eAbs});   /* 十字聖禮：寬 16、兩臂各 100（貫穿全場） */
+  tl.add({k:'box',t:T(588.6),d:.9,x:end[0],y:end[1],w:16,h:200,rot:(eAbs+90)%360});
   /* 十字聖禮後：巡航在中央、正義號在西；3 刀＝H1 北・H2 南・禁止 DPS 西；ST 東牆吃超級跳躍；其他 4 人在巡航東側一起 */
   const blueD=S.far.find(r=>r[0]==='D');
   tl.actor(CC(0,0,{dir:0,show:[T(592),T(599)]}));
@@ -139,8 +141,8 @@ function scInception(o={}){
   R8.filter(r=>!AFT[r]).forEach((r,i)=>AFT[r]=OTH[i]);
   for(const r of R8) go(r,T(589.6),AFT[r]);
   const sw3=(set===2||set===3)?['H1',blueD,'H2']:['H1','H2',blueD];   /* 先後順序照該場 FFLogs */
-  [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:sw3[i],arc:90,r:9}));   /* 486F 後 57.8／58.9／59.9 秒 */
-  tl.cast(T(594.3),4,N.jump,'殘暴正義號'); tl.add({k:'c',t:T(597.6),d:.7,on:'ST',r:6});
+  [595.7,596.8,597.8].forEach((t,i)=>tl.add({k:'v',t:T(t)-.6,d:.6,from:'cc',to:sw3[i],arc:90,r:25}));   /* 486F 後 57.8／58.9／59.9 秒 */
+  tl.cast(T(594.3),4,N.jump,'殘暴正義號'); tl.add({k:'c',t:T(597.6),d:.7,on:'ST',r:10});   /* 超級跳躍 半徑 10 */
   const tN=g?'南':'北', tS=g?'北':'南';
   return done({id:'tea-p3-inception',title:N.inception,init,tl,
     steps:[
@@ -178,31 +180,33 @@ function scWormhole(o={}){
   tl.cast(T(634.7),3,N.lc,'巡航驅逐者');
   for(const k of R8) tl.add({k:'badge',on:k,s:String(ns[k]),t:T(641.7),d:T(666)-T(641.7),col:ns[k]%2?'#3a8ee0':'#d04040'});
   tl.cast(T(643.5),6,N.chakram,'蒸氣戰輪'); tl.add({k:'tx',t:T(641.7),d:2.1,x:0,y:-6,s:'戰輪連線：先在場中'});
-  /* 懺悔區：生成後第 10・14・18 秒判定，每次只有該踩的人在圈內 */
-  for(const v of [VW,VE]){tl.add({k:'tw',t:T(645.6),d:T(655.6)-T(645.6),x:v[0],y:v[1],r:6.5,s:'懺悔'});tl.add({k:'tw',t:T(655.6),d:4.1,x:v[0],y:v[1],r:5,s:'懺悔'});tl.add({k:'tw',t:T(659.7),d:4.3,x:v[0],y:v[1],r:3.5,s:'懺悔'})}
+  /* 懺悔區：生成後第 10・14・18 秒判定，半徑 8→6→3（遊戲資料 4869/4868/4867）；每圈只打 1 人（FFLogs：圈內第 2 人沒被打到） */
+  for(const v of [VW,VE]){tl.add({k:'tw',t:T(645.6),d:T(655.6)-T(645.6),x:v[0],y:v[1],r:8,s:'懺悔'});tl.add({k:'tw',t:T(655.6),d:4.1,x:v[0],y:v[1],r:6,s:'懺悔'});tl.add({k:'tw',t:T(659.7),d:4.3,x:v[0],y:v[1],r:3,s:'懺悔'})}
+  /* 第 1・2 次圈大 → 踩外緣（離中心 17／16，FFLogs 實戰也這樣站），避開從角落射來的末世宣言 */
+  const VW1=pol(VA[0],17),VE1=pol(VA[1],17),VW2=pol(VA[0],16),VE2=pol(VA[1],16);
   /* 就位（全員一起）：1～4 號四角紅圈、5・7 西邊場邊、6・8 東邊場邊 */
   const jump=bjNW?4:3;
   const START={1:NW,2:NE,3:SW,4:SE,5:WN,6:EN,7:WS,8:ES};
   for(let n=1;n<=8;n++) go(num[n],T(643.8),START[n]);
   /* 巡航：奇數＝跳到該號碼身旁揮劍（面外）、偶數＝從所在位置朝該號碼衝鋒 */
   const ccAt=(t,pt,dir)=>{tl.mv('cc',T(t)-1.2,.3,pt).turn(T(t)-1.2,dir,.3,'cc')};
-  const sw=(n,t,spot,dir)=>{const p=[r2(spot[0]*.86),r2(spot[1]*.86)];ccAt(t,p,dir);tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',dir,arc:90,r:8});tl.add({k:'mk',s:n+' 號',t:T(t)-1.6,d:1.6,on:num[n],col:'#3a8ee0'})};
-  const ch=n=>t=>{tl.add({k:'box',t:T(t)-.8,d:.8,from:'cc',toward:num[n],w:5,h:44,front:1});tl.add({k:'mk',s:n+' 號',t:T(t)-1.6,d:1.6,on:num[n],col:'#d04040'})};
+  const sw=(n,t,spot,dir)=>{const p=[r2(spot[0]*.86),r2(spot[1]*.86)];ccAt(t,p,dir);tl.add({k:'v',t:T(t)-.7,d:.7,from:'cc',dir,arc:90,r:25});tl.add({k:'mk',s:n+' 號',t:T(t)-1.6,d:1.6,on:num[n],col:'#3a8ee0'})};
+  const ch=n=>t=>{tl.add({k:'box',t:T(t)-.8,d:.8,from:'cc',toward:num[n],w:10,h:55,front:1});   /* 衝鋒：寬 10、長 55 */tl.add({k:'mk',s:n+' 號',t:T(t)-1.6,d:1.6,on:num[n],col:'#d04040'})};
   sw(1,650.9,NW,315); ch(2)(652.4); sw(3,655.2,SW,225); ch(4)(656.7); sw(5,659.5,NW,315); ch(6)(660.8); sw(7,663.6,SW,225); ch(8)(665.1);
   /* 超級跳躍 → 離正義號最遠的 3／4 號，正義號落在目標身旁（角落內側） */
   tl.cast(T(647.9),3,N.jump,'殘暴正義號');
   const bjLand=pol(bjNW?135:225,17.4);
-  tl.mv('bj',T(650.6),.4,bjLand); tl.add({k:'c',t:T(650.4),d:.6,on:num[jump],r:6});
-  /* 末世宣言：從角落朝場中心固定方向放 5.6 秒（FFLogs 6 場都沒打到人；懺悔區西北西的人離 30 碼也沒中 → 射程畫 27） */
-  tl.add({k:'v',t:T(653.3),d:5.6,from:'bj',dir:(Math.atan2(-bjLand[0],bjLand[1])*180/Math.PI+360)%360,arc:40,r:27,col:'#d4582a'});
+  tl.mv('bj',T(650.6),.4,bjLand); tl.add({k:'c',t:T(650.4),d:.6,on:num[jump],r:10});
+  /* 末世宣言：從角落朝場中心固定方向放 5.6 秒；90° 扇形、射程 25（遊戲資料 484C；萌神神圖 90°・24～25.5 碼；FFLogs 6 場都沒打到人，偏 44° 離 27 碼的人沒中） */
+  tl.add({k:'v',t:T(653.3),d:5.6,from:'bj',dir:(Math.atan2(-bjLand[0],bjLand[1])*180/Math.PI+360)%360,arc:90,r:25,col:'#d4582a'});
   /* 十字聖禮（亞歷山大在南） */
   tl.cast(T(651.9),6,N.sacrament,'至尊亞歷山大');
-  tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:60,rot:0}); tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:60,rot:90});   /* FFLogs 4857：亞歷山大在 (0,21.5)，十字寬 16（6 場最近的人 8.1 碼沒被打到） */
+  tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:200,rot:0}); tl.add({k:'box',t:T(657.2),d:.9,x:0,y:21.5,w:16,h:200,rot:90});   /* FFLogs 4857：亞歷山大在 (0,21.5)，十字寬 16（6 場最近的人 8.1 碼沒被打到）；兩臂各 100（貫穿全場） */
   /* 第 1 次懺悔區（5・6）→ 踩完到北邊紅圈 */
-  go(num[5],T(653.8),VW,1.4); go(num[6],T(653.8),VE,1.4);
+  go(num[5],T(653.8),VW1,1.4); go(num[6],T(653.8),VE1,1.4);
   go(num[5],T(655.7),NW); go(num[6],T(655.7),NE);
   /* 第 2 次懺悔區（7・8）→ 踩完到南邊紅圈；1・2 號讓出北邊紅圈到場邊等；3・4 號讓出南邊紅圈到場邊 */
-  go(num[7],T(658),VW,1.4); go(num[8],T(658),VE,1.4);
+  go(num[7],T(658),VW2,1.4); go(num[8],T(658),VE2,1.4);
   go(num[1],T(658),WN); go(num[2],T(658),EN);
   go(num[3],T(655.5),WS); go(num[4],T(656.8),ES,1.3);   /* 3・4 號處理完劍／衝鋒馬上讓出南邊紅圈（聖禮十字寬 16，南邊紅圈離十字只有 8 碼） */
   go(num[7],T(659.8),SW); go(num[8],T(659.8),SE);
@@ -211,14 +215,14 @@ function scWormhole(o={}){
   /* 淨化射線：全員中央 8 人分攤 */
   const STK=Object.fromEntries(R8.map((k,i)=>[k,pol(i*45,1.6)]));
   for(const r of R8) go(r,T(666.4),STK[r]);
-  tl.cast(T(665.5),4.5,N.inciner,'至尊亞歷山大'); tl.add({k:'c',t:T(669.4),d:.8,x:0,y:0,r:4,share:1});
+  tl.cast(T(665.5),4.5,N.inciner,'至尊亞歷山大'); tl.add({k:'c',t:T(669.4),d:.8,x:0,y:0,r:5,share:1});
   /* 計數：北＝兩坦＋1、南＝兩補＋1、其他 2 人在圈外（第 3 人與圈外的人照該場實際） */
   const ENQ=[['D1','D4',{D2:-1,D3:1}],['D1','D4',{D2:-1,D3:-1}],['D4','D3',{D1:-1,D2:1}],['D3','D4',{D1:-1,D2:-1}],['D3','D2',{D1:-1,D4:-1}],['D2','D4',{D1:1,D3:1}]][set]||['D1','D4',{D2:-1,D3:-1}];
   const [eN,eS,OUT]=ENQ, eO=Object.keys(OUT), same=OUT[eO[0]]===OUT[eO[1]];
   const ENU={MT:[-1,-7],ST:[1,-7],[eN]:[0,-8.6],H1:[-1,7],H2:[1,7],[eS]:[0,8.6]};
   eO.forEach((r,i)=>ENU[r]=[7*OUT[r],same?(i?1.2:-1.2):0]);
   for(const r of R8) go(r,T(671),ENU[r]);
-  for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:4,ghost:1,col:'#e0b000',grp:1});
+  for(const m of ['MT','H1']) tl.add({k:'c',t:T(673.4),d:1.5,on:m,r:5,ghost:1,col:'#e0b000',grp:1});   /* 計數 半徑 5 */
   tl.cast(T(679.2),4,N.holy,'至尊亞歷山大'); rw(tl,T(683.2),1); rw(tl,T(690.4),1);   /* FFLogs 4A83：683.2／690.4 */
   return done({id:'tea-p3-wormhole',title:N.wormhole+'（34 固定）',init,tl,
     steps:[

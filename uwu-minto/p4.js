@@ -392,9 +392,10 @@ function scSuppression(a={}){
   n.mv('ST',30.6,1,Ia).mv('ST',32.4,.6,Ft);
   n.add({k:'c',t:34.5,d:.6,on:'ST',r:3}); n.add({k:'ring',t:35.1,d:.8,on:'ST',r0:3,r1:20});
   n.add({k:'c',t:31.1,d:4.9,on:d,r:4,share:1}); n.add({k:'mk',icon:'stack',t:31.1,d:4.9,on:d});
-  cry(n,38.4,R.map(h=>h==='ST'?Ft:A[h]),{gd:1.4});
-  n.each(_,38.45,1.95).mv('ST',38.45,1.6,Wa);
-  n.cast(37.2,4,N.tankPurge); n.add({k:'rw',t:39.2,d:2});
+  /* cactbot 時間軸：鳴叫 → 移動 → 飛翎雨 1232.8 → 魔導火光 1233.2（場景 0＝P4 192 秒） */
+  cry(n,38.8,R.map(h=>h==='ST'?Ft:A[h]),{gd:2});
+  n.each(_,39.2,1.4).mv('ST',39.2,1.4,Wa);
+  n.cast(37.2,4,N.tankPurge); n.add({k:'rw',t:41.2,d:1});
   const init={...SUP_INIT}; for(const x of n.extra) init[x.id]=[x.x,x.y];
   for(const h of PILLAR_T){const D=posTmp(n,init,r,h-1);n.add({k:'c',t:r2(h-1),d:1,x:r2(D[0]),y:r2(D[1]),r:3,share:1})}
   const j=without(S,d).length;
