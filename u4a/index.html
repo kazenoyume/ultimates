@@ -257,7 +257,7 @@ function openRow(id,play=!reduce){
   const ph=U.phases.find(p=>p.rows.some(r=>r.id===id))||state.ph||U.phases[0];
   setPhase(ph);
   const row=ph.rows.find(r=>r.id===id)||ph.rows.find(r=>r.id===ph.defaultRow)||ph.rows[0];
-  state.row=row; state.sc=state.SC[row.sc]; state.t=state.sc.starts[row.st]||0; state.playing=play&&state.sc.total>1;
+  state.row=row; state.sc=state.SC[row.sc]; state.t=state.sc.starts[row.st]||0; {const L=stepRows(state.sc,row.st); if(row.t!=null&&L.length&&L[0]!==row){const end=row.st<state.sc.starts.length-1?state.sc.starts[row.st+1]:state.sc.total; state.t=Math.min(state.t+row.t-L[0].t,end-.1)}} lastPick=null; state.playing=play&&state.sc.total>1;
   $('scrub').max=state.sc.total;
   renderInfo(true); render(); syncList(true);
 }
@@ -305,13 +305,20 @@ function renderInfo(force){
   } else ob.innerHTML='';
   return true;
 }
+/* 左側清單：同一步裡有多招時，依播放時間亮到目前那一招（以該步第一招的列表時間對齊步驟起點） */
+let lastPick=null;
+function stepRows(sc,i){return state.ph.rows.filter(r=>r.sc===sc.id&&r.st===i&&r.t!=null).sort((a,b)=>a.t-b.t)}
 function syncList(scroll){
-  const i=stepIdx(), rows=state.ph.rows;
-  const pick=state.row&&state.row.sc===state.sc.id&&state.row.st===i?state.row:(rows.find(r=>r.sc===state.sc.id&&r.st===i)||state.row);
+  const sc=state.sc, i=stepIdx(), rows=state.ph.rows, L=stepRows(sc,i);
+  let pick;
+  if(L.length){const rel=state.t-sc.starts[i]; pick=L[0]; for(const r of L) if(r.t-L[0].t<=rel+.3) pick=r;}
+  else pick=(state.row&&state.row.sc===sc.id&&state.row.st===i)?state.row:(rows.find(r=>r.sc===sc.id&&r.st===i)||state.row);
+  if(pick===lastPick&&!scroll) return;
+  const moved=pick!==lastPick; lastPick=pick;
   document.querySelectorAll('.row').forEach(el=>{
     const r=rows.find(x=>x.id===el.dataset.id);
-    el.classList.toggle('on',r===pick); el.classList.toggle('ingrp',r.sc===state.sc.id&&r!==pick);
-    if(scroll&&r===pick&&matchMedia('(min-width:960px)').matches) el.scrollIntoView({block:'nearest'});
+    el.classList.toggle('on',r===pick); el.classList.toggle('ingrp',r.sc===sc.id&&r!==pick);
+    if((scroll||moved)&&r===pick&&matchMedia('(min-width:960px)').matches) el.scrollIntoView({block:'nearest'});
   });
 }
 function render(){
@@ -324,7 +331,7 @@ function render(){
   $('scrub').value=t;
   $('clock').textContent=`${t.toFixed(1)} / ${sc.total.toFixed(1)} 秒`;
   $('bPlay').textContent=state.playing?'暫停':(t>=sc.total-1e-3?'重播':'播放');
-  if(renderInfo(false)) syncList(false);
+  renderInfo(false); syncList(false);
   markDmgNow();
 }
 let prevTs=null;
