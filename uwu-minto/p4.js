@@ -133,6 +133,18 @@ function scPredation(a={},start){
   for(const f of [0,90]) e.add({k:'box',t:17.7,d:2,x:0,y:0,w:10,h:46,rot:f,share:1});
   tx(e,17.7,2.2,[r2(o.T[0]*.8),r2(o.T[1]*.8)],'看不見',1.05);
   tx(e,17.7,2.2,pol(I(o.a2+180),6),'十字開減傷吃',1.1);
+  /* 第 2 波：伊弗利特的十字（寬 10）不閃 → 全員走回最近的十字臂內、貼場邊開減傷吃；同時避開月環・看不見的地裂・青磷放射 */
+  {const HZ=e.fx.filter(f=>f.t===17.7&&!f.share&&['box','o','c'].includes(f.k));
+   const hit=p=>HZ.some(f=>{const dx=p[0]-f.x,dy=p[1]-f.y;if(f.k==='c')return Math.hypot(dx,dy)<=f.r+.3;if(f.k==='o'){const r=Math.hypot(dx,dy);return r>=f.r0-.3&&r<=f.r1+.3}
+     const th=f.rot*Math.PI/180,al=dx*Math.sin(th)-dy*Math.cos(th),sd=Math.abs(dx*Math.cos(th)+dy*Math.sin(th));return Math.abs(al)<=f.h/2&&sd<=f.w/2+.3});
+   const ks=Object.keys(c), cen=[ks.reduce((s,k)=>s+c[k][0],0)/ks.length,ks.reduce((s,k)=>s+c[k][1],0)/ks.length];
+   const ang=I(angTo([0,0],cen)), arms=[0,90,180,270].sort((x,y)=>Math.abs(((x-ang)%360+540)%360-180)-Math.abs(((y-ang)%360+540)%360-180));
+   let best=null; const OFF=[0];for(let i=1;i<=14;i++)OFF.push(i,-i); const RR=[];for(let r=17.4;r>=14.4;r-=.3)RR.push(r);
+   for(const arm of arms){for(const sk of [1,.75,.55]){for(const off of OFF){for(const rr of RR){
+     const cc=pol(arm+off,rr), sp=Object.fromEntries(ks.map(k=>[k,[r2((c[k][0]-cen[0])*sk+cc[0]),r2((c[k][1]-cen[1])*sk+cc[1])]]));
+     const ax=pol(arm,1), ok=ks.every(k=>{const p=sp[k];return Math.abs(p[0]*(-ax[1])-p[1]*(-ax[0]))<=4.2&&Math.hypot(p[0],p[1])<=19.3&&!hit(p)});
+     if(ok){best=sp;break}}if(best)break}if(best)break}if(best)break}
+   if(best) for(const k of ks) c[k]=best[k];}
   e.each(c,17.8,1.7);
   cry(e,22.4,R.map(f=>c[f]));
   e.each(Object.fromEntries(Object.entries(c).map(([f,i])=>[f,[r2(i[0]*.64),r2(i[1]*.64)]])),22.7,1.8);
@@ -142,7 +154,7 @@ function scPredation(a={},start){
     st(9,'讀條','究極武器和 3 隻蠻神一起出場連續攻擊。\n先疊好減傷，在中央集合。\n（不閃十字：伊弗利特的十字開減傷硬吃）',[['*','開減傷，在中央集合']]),
     st(5.6,'4 隻登場','背對迦樓羅，看向反方向。\n往沒有泰坦的那個正方位場邊跑。\n經過內圈的場地標點，直線往外。',[['*',`跑到${A}邊場邊（圖中例子）`]]),
     st(3.1,'第 1 波','迦樓羅的圓圈、伊弗利特的衝鋒、\n泰坦的地裂（3 條）。\n地裂往好閃的那邊，貼著預兆邊緣閃。',[['*','貼著預兆邊緣閃地裂']]),
-    st(2.9,'第 2 波（不閃十字）','月環、看不見的地裂、\n究極武器周圍的圓圈（青磷放射）。\n究極武器太近就往反方向挪一點。\n十字貼著場邊開減傷吃。',[['*','在場邊吃十字（開減傷）']]),
+    st(2.9,'第 2 波（不閃十字）','閃過第 1 波地裂後，馬上走回伊弗利特十字的範圍內（貼著場邊），開減傷吃十字。\n同時有月環、看不見的地裂、究極武器周圍的圓圈（青磷放射）→ 站在十字裡、這些範圍的外面。',[['*','走回十字範圍（場邊）開減傷吃']]),
     st(6.3,N.featherRain,'最後來飛翎雨。\n聽到鳴叫再移動。',[['*','聽到鳴叫再移動']])],
     ['迦樓羅 4 種 × 究極武器與伊弗利特 12 種 × 泰坦 8 種（圖為其中一例）','不管哪種組合，都是「背對迦樓羅，跑到沒有泰坦的正方位」'],
     {opts:[
