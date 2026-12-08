@@ -27,13 +27,28 @@ function cast(o){
   const p3={}, p4={};
   for(const d of DD) p3[d]=TH.find(t=>nisiTH?col0[t]===ver[d]:ver[t]===col0[d]);
   for(const t of TH) p4[t]=DD.find(d=>ver[d]===ver[t]);
-  return {WH,IH,TD,WD,W3,w3o,wet,w2,nisiTH,col0,ver,pair:{p3,p4},set,tag:P.tag,chak:P.chak!=null?P.chak:90};
+  /* 實戰紀錄：每個人實際拿到毒的時間與顏色 → 每人持毒時段（給毒的人＝當時持有同色毒的人） */
+  let nt=null; const rxT=[{},{},{},{}], pr=[{},{},{},{}];
+  if(P.rx){ const hold={...P.col}, since={}; nt={}; for(const r in hold) since[r]=241.5;
+    P.rx.forEach((m,k)=>Object.entries(m).sort((a,b)=>a[1][0]-b[1][0]).forEach(([r,[t,cl]])=>{
+      const g=Object.keys(hold).find(x=>x!==r&&hold[x]===cl);
+      if(g){(nt[g]=nt[g]||[]).push([since[g],t,cl]); delete hold[g]; pr[k][r]=g;
+        const d=DD.includes(r)?r:g, th=d===r?g:r; if(k===2) p3[d]=th; if(k===3) p4[th]=d;}
+      hold[r]=cl; since[r]=t; rxT[k][r]=t; }));
+    for(const r in hold)(nt[r]=nt[r]||[]).push([since[r],1e9,hold[r]]); }
+  return {WH,IH,TD,WD,W3,w3o,wet,w2,nisiTH,col0,ver,pair:{p3,p4},nt,rxT,pr,set,tag:P.tag,chak:P.chak!=null?P.chak:90};
 }
 const holders=(c,k)=>{const th=['MT','ST','H1','H2'],d=['D1','D2','D3','D4'];return ((k%2===0)===c.nisiTH)?th:d};
 /* 第 k 傳之後，持有者 r 的毒顏色：二傳前＝開場顏色（配對固定），三傳・四傳後＝自己的判決 */
 const nisiCol=(c,r,k)=>k<=2?c.col0[r]:c.ver[r];
 const verdict=(c,r)=>c.ver[r];
-function nisiBadges(tl,c,segs){
+/* 傳毒連線：有實戰紀錄時改用實際的給毒者與時間 */
+function passTe(tl,c,k,T){
+  if(!c.nt) return; tl.fx=tl.fx.filter(f=>f.k!=='te');
+  for(const [r,g] of Object.entries(c.pr[k-1])) tl.add({k:'te',a:r,b:g,t:r2(Math.max(0,T(c.rxT[k-1][r])-.6)),d:.9,col:'accent',solid:1});
+}
+function nisiBadges(tl,c,segs,T){
+  if(c.nt&&T){ for(const r in c.nt) for(const [a,b,s] of c.nt[r]){const e=b>=1e9?INF:T(b); if(e<=0) continue; const t=Math.max(0,T(a)); tl.add({k:'badge',on:r,s:'毒'+s,t,d:e===INF?INF:r2(e-t),col:NC[s]})} return; }
   for(const [t0,t1,k] of segs) for(const r of holders(c,k)){const s=nisiCol(c,r,k);tl.add({k:'badge',on:r,s:'毒'+s,t:t0,d:r2(t1-t0),col:NC[s]})}
 }
 const wbadge=(tl,on,s,t0,t1,col)=>tl.add({k:'badge',on,s,t:t0,d:r2(t1-t0),col,dx:-3});
@@ -54,7 +69,7 @@ function scOpen(o={}){
   tl.actor(BJ(0,-6,{dir:0})); tl.actor(CC(0,6,{dir:180}));
   tl.cast(T(235.3),3,N.whirl,'巡航驅逐者'); rw(tl,T(238.3),1.2);
   tl.cast(T(237.3),4,N.nisi,'殘暴正義號');
-  nisiBadges(tl,c,[[T(241.5),INF,0]]);
+  nisiBadges(tl,c,[[T(241.5),INF,0]],T);
   tl.cast(T(244.4),3,N.link,'殘暴正義號');
   wbadge(tl,c.WH,'水',T(248.1),INF,'#2f86d6'); wbadge(tl,c.TD,'雷',T(248.1),INF,'#b48cff');
   /* 制導：每個人腳下留圈 → 往外散開躲戰輪 → 回中 */
@@ -85,7 +100,7 @@ function scWT1(o={}){
   const c=cast(o), tl=new TL(), T=t=>r2(t-263.5);
   const init={...Object.fromEntries(R8.map(k=>[k,[SPREAD[k][0]*1.2,SPREAD[k][1]*1.2]]))};
   tl.actor(BJ(0,-11,{dir:180})); tl.actor(CC(0,11,{dir:0}));
-  nisiBadges(tl,c,[[0,T(265.4),0],[T(265.4),T(272),1],[T(272),INF,1]]);
+  nisiBadges(tl,c,[[0,T(265.4),0],[T(265.4),T(272),1],[T(272),INF,1]],T);
   wbadge(tl,c.WH,'水',0,T(277.3),'#2f86d6'); wbadge(tl,c.TD,'雷',0,T(277.3),'#b48cff');
   /* 一傳：DPS 逆時針走到相鄰 TH */
   const P1={D1:'MT',D3:'H1',D4:'H2',D2:'ST'};
@@ -93,6 +108,7 @@ function scWT1(o={}){
   /* ST 把巡航拉到南邊；D2 跟到南邊再傳 */
   tl.mv('cc',T(265),2.4,[0,13]).turn(T(265),180,2.4,'cc'); tl.mv('ST',T(265),2.4,[0,17]);
   tl.walk('D2',T(265.5),2.6,[[-2.6,8],[-2.2,14.5]]); tl.add({k:'te',a:'D2',b:'ST',t:T(271.2),d:.9,col:'accent',solid:1});
+  passTe(tl,c,1,T);
   tl.cast(T(269.7),3,N.spin,'巡航驅逐者'); tl.add({k:'v',t:T(271.7),d:1,from:'cc',dir:180,arc:90,r:10});
   /* MT 把正義號拉到西北 */
   tl.mv('bj',T(266),3,[-9,-9]).turn(T(266),315,3,'bj'); tl.mv('MT',T(265.8),3,[-11,-13.4]);
@@ -126,7 +142,7 @@ function scEnum(o={},prev){
   tl.actor(BJ(-9,-9,{dir:315})); tl.actor(CC(0,13,{dir:180}));
   tl.actor({id:'tornado',kind:'orb',x:-13.9,y:0,r:2.2,col:'water',n:'活水之怒',show:[-1,T(297)]});
   tl.actor({id:'icep',kind:'orb',x:-13.9,y:0,r:3,col:'#8fd3ff',n:'冰牢',show:[T(297),INF]});
-  nisiBadges(tl,c,[[0,T(294.6),1],[T(294.6),INF,2]]);
+  nisiBadges(tl,c,[[0,T(294.6),1],[T(294.6),INF,2]],T);
   wbadge(tl,c.WD,'水',0,INF,'#2f86d6'); wbadge(tl,c.IH,'雷',0,INF,'#b48cff');
   /* 導彈齊發：大地導彈（最遠 2 人：D3・D4）、寒冰導彈（ST）、地雷 */
   tl.cast(T(285.6),3,'導彈齊發','殘暴正義號');
@@ -155,6 +171,7 @@ function scEnum(o={},prev){
   tl.mv('D3',T(293.4),.8,[r2(EN[c.WH][0]+1.4),EN[c.WH][1]]); tl.mv('D4',T(294.2),.8,[r2(EN[c.IH][0]+1.4),EN[c.IH][1]]);
   tl.mv('D2',T(296.4),1.6,[8.4,10.6]);
   for(const [a,b,t] of [['D1','MT',294.9],['D3',c.WH,294.6],['D4',c.IH,295.4],['D2','ST',299.3]]) tl.add({k:'te',a,b,t:T(t),d:.9,col:'accent',solid:1});
+  passTe(tl,c,2,T);
   return done({id:'tea-p2-enum',title:'導彈齊發・計數・二傳',init,tl,
     steps:[
       {d:T(289),n:N.earth+'・'+N.ice,cap:'大地導彈打最遠 2 人 → D4 從南邊（C）、D3 從東南邊（BC 之間的燈）出發，往對方移動放下地火，再往北走。\n寒冰導彈點坦克 → ST 放在西南（水龍捲的南側），冰圈擴大後會把水龍捲凍成冰牢。',
@@ -172,7 +189,7 @@ function scWT2(o={},prev){
   const init=endPos(prev);
   tl.actor(BJ(-9,-9,{dir:315})); tl.actor(CC(2,13.5,{dir:0}));
   tl.actor({id:'icep',kind:'orb',x:-13.9,y:0,r:3,col:'#8fd3ff',n:'冰牢'});
-  nisiBadges(tl,c,[[0,INF,2]]);
+  nisiBadges(tl,c,[[0,INF,2]],T);
   wbadge(tl,c.WD,'水',0,T(306.7),'#2f86d6'); wbadge(tl,c.IH,'雷',0,T(306.7),'#b48cff');
   /* MT 把正義號拉到北→東北 */
   tl.mv('bj',T(301),3.5,[7,-11]).turn(T(301),200,3.5,'bj'); tl.walk('MT',T(300.8),3.5,[[0,-15],[8.3,-14.7]]);
@@ -200,7 +217,7 @@ function scWT2(o={},prev){
     steps:[
       {d:T(306.9),n:'第 2 次水雷',cap:`MT 把正義號拉到北邊、再往東北。\n水：${c.WD}（水 D）站 B 點（東約 16 碼），${c.w2.join('・')} 平行往東站到 B 點的內側一起吃。\n雷：${c.IH}（持雷）＋${c.WH} 在場中上下分攤。\n分攤後：水轉給 ${c.W3}（示例）、雷轉給 ${c.WH}；${c.IH} 變雷弱。\n東邊水分攤的位置長出第 2 隻水龍捲。`,
        who:[[c.WD,'B 點：水分攤中心'],[c.w2.join(','),'B 點內側一起吃水'],[c.IH,'場中：雷'],[c.WH,'場中：雷'],['MT','正義號拉到東北']]},
-      {d:T(311)-T(306.9),n:'終審（判決）',cap:'全員得到判決 α・β・γ・δ（TH 和 DPS 各一套）。\n終審閉庭時，每個人身上的「毒」顏色要和自己的「判決」一樣。\n→ 三傳：DPS 去找毒的顏色＝自己判決的 TH；四傳：TH 去找毒的顏色＝自己判決的 DPS。',
+      {d:T(311)-T(306.9),n:'終審（判決）',cap:'全員得到判決 α・β・γ・δ（TH 和 DPS 各一套）。\n終審閉庭時，每個人身上的「毒」顏色要和自己的「判決」一樣。\n→ 三傳（DPS 走）、四傳（TH 走）：把毒交到「判決和毒同色」的人手上。',
        who:[['*','記住自己的判決顏色']]},
       {d:T(317)-T(311),n:N.lc+'・'+N.flare,cap:'巡航上電漿護盾，只有正面打得到 → ST 讓巡航面向西北，D2・D4（＋ST）在正面把護盾打掉；D1・D3 繼續打正義號。\n大火炎放射打最近的人 → MT 在正義號東南側往前一步，讓噴火燒到東邊的水龍捲。',
        who:[['MT','讓噴火朝東燒水龍捲'],['ST','巡航面向西北'],['D2,D4','打巡航的護盾'],['*','打正義號']]}],
@@ -213,13 +230,14 @@ function scPass3(o={},prev){
   const init=endPos(prev);
   tl.actor(BJ(7,-11,{dir:150})); tl.actor(CC(3,13,{dir:315}));
   tl.actor({id:'icep',kind:'orb',x:-13.9,y:0,r:3,col:'#8fd3ff',n:'冰牢'});
-  nisiBadges(tl,c,[[0,T(326),2],[T(326),INF,3]]);
+  nisiBadges(tl,c,[[0,T(326),2],[T(326),INF,3]],T);
   wbadge(tl,c.W3,'水',0,T(336.2),'#2f86d6'); wbadge(tl,c.WH,'雷',0,T(336.2),'#b48cff');
   /* TH 不動、DPS 找 TH */
   const THP={[c.WH]:[0,-1.7],[c.IH]:[0,2.6],MT:[10.8,-4.5],ST:[2.4,8.5]};
   tl.each(THP,T(320.5),2.4); tl.mv('bj',T(320.5),2.4,[7,-9]);
   const off={[c.WH]:[-1.4,0],[c.IH]:[0.9,1.6],MT:[0,0.8],ST:[1.4,-1.6]};
-  for(const d of ['D1','D2','D3','D4']){const th=c.pair.p3[d],p=THP[th]||THP[th];tl.mv(d,T(323.4)+(['D1','D2','D3','D4'].indexOf(d))*.35,1.4,[r2(p[0]+off[th][0]),r2(p[1]+off[th][1])]);tl.add({k:'te',a:d,b:th,t:T(325.6),d:1,col:'accent',solid:1})}
+  for(const d of ['D1','D2','D3','D4']){const th=c.pair.p3[d],p=THP[th]||THP[th];tl.mv(d,T(323.4)+(['D1','D2','D3','D4'].indexOf(d))*.35,1.4,[r2(p[0]+off[th][0]),r2(p[1]+off[th][1])]);const rt=c.rxT[2][c.nisiTH?d:th];tl.add({k:'te',a:d,b:th,t:rt?r2(T(rt)-.6):T(325.6),d:1,col:'accent',solid:1})}
+  passTe(tl,c,3,T);
   tl.cast(T(324.6),3,N.whirl,'巡航驅逐者'); rw(tl,T(327.6),1);
   /* 三水（東）・三雷（西，冰牢旁） */
   tl.mv(c.W3,T(330),2.4,[14.5,0]); tl.mv(c.IH,T(330),2.4,[10.5,2.5]); tl.mv(c.w3o,T(330),2.4,[11.2,-2.4]);
@@ -229,8 +247,8 @@ function scPass3(o={},prev){
   tl.add({k:'c',t:T(334.2),d:2,on:c.W3,r:5,col:'water',grp:1}); tl.add({k:'c',t:T(334.2),d:2,on:c.WH,r:3.4,col:'#b48cff',grp:1});
   return done({id:'tea-p2-pass3',title:'龍捲風・三傳・第 3 次水雷',init,tl,
     steps:[
-      {d:T(327.6),n:'三傳（D 找 TH）',cap:`TH 不動：${c.WH} 中央偏北、${c.IH} 中央偏南、MT 在東、ST 在南。\nDPS 去找「毒的顏色＝自己判決」的那位 TH 接毒。\n本圖：${Object.entries(c.pair.p3).map(([d,t])=>d+'→'+t).join('、')}。\n龍捲風（全體）前後完成。`,
-       who:[['D1,D2,D3,D4','找毒色＝自己判決的 TH'],['MT,ST,H1,H2','原地不動']]},
+      {d:T(327.6),n:'三傳（D 找 TH）',cap:`TH 不動：${c.WH} 中央偏北、${c.IH} 中央偏南、MT 在東、ST 在南。\n${c.nisiTH?'毒現在在 TH 身上 → DPS 去找「身上毒色＝自己判決」的 TH，把毒接過來（三傳後毒在 DPS 身上，四傳再交給 TH）。':'毒現在在 DPS 身上 → DPS 帶著毒去找「判決＝自己毒色」的 TH，把毒交給他（三傳後毒在 TH 身上，四傳再交回 DPS）。'}\n本圖：${Object.entries(c.pair.p3).map(([d,t])=>d+'→'+t).join('、')}。\n龍捲風（全體）前後完成。`,
+       who:[['D1,D2,D3,D4',c.nisiTH?'找毒色＝自己判決的 TH 接毒':'帶毒去找判決＝毒色的 TH'],['MT,ST,H1,H2','原地不動']]},
       {d:T(337)-T(327.6),n:'第 3 次水雷',cap:`水：${c.W3}（持水）在東邊，和 ${c.IH}（雷弱奶）、${c.w3o} 一起分攤。\n雷：${c.WH}（持雷）和 ${c.WD}（水弱 D）在冰牢旁（西）分攤。\nMT 準備把正義號拉到冰牢北邊。`,
        who:[[c.W3,'東：水'],[c.IH+','+c.w3o,'東：一起吃水'],[c.WH,'西：雷'],[c.WD,'西：一起吃雷'],['MT','正義號往西北']]}],
     vary:[...share(o,c),'判決的配對（隨機）→ 三傳的對象跟著變'],opts:optsOf(o,['set'])});
@@ -242,7 +260,7 @@ function scQueue(o={},prev){
   const init=endPos(prev);
   tl.actor(BJ(-6,-12,{dir:250})); tl.actor(CC(3,13,{dir:315}));
   tl.actor({id:'icep',kind:'orb',x:-13.9,y:0,r:3,col:'#8fd3ff',n:'冰牢'});
-  nisiBadges(tl,c,[[0,T(348),3],[T(348),INF,4]]);
+  nisiBadges(tl,c,[[0,T(348),3],[T(348),INF,4]],T);
   /* 隊列：冰牢正北、西邊場邊；4 格的顏色固定（北→南 γ・δ・β・α）。DPS 先排，TH 再過去重疊 */
   const Q=[[-12.7,-13.2],[-12.9,-9.5],[-13.5,-6.6],[-14,-3.3]];
   const DD=['D1','D2','D3','D4'], TH=['MT','ST','H1','H2'];
@@ -252,7 +270,8 @@ function scQueue(o={},prev){
   QCOL.forEach((col,i)=>tl.add({k:'tx',t:T(338.4),d:T(357)-T(338.4),x:-18.6,y:Q[i][1],s:col,size:.8}));
   DD.forEach(d=>{const i=slot(d);tl.mv(d,T(338.4)+i*.4,3,[r2(Q[i][0]+1.1),r2(Q[i][1]+.3)])});
   tl.add({k:'tx',t:T(338.6),d:T(344)-T(338.6),x:-6,y:-8,s:'DPS 先排'});
-  TH.forEach(t=>{const i=slot(t);tl.mv(t,T(343)+i*.4,2.6,Q[i]);tl.add({k:'te',a:c.pair.p4[t],b:t,t:T(346.6)+i*.4,d:1,col:'accent',solid:1})});
+  TH.forEach(t=>{const i=slot(t);tl.mv(t,T(343)+i*.4,2.6,Q[i]);const rt=c.rxT[3][c.nisiTH?t:c.pair.p4[t]];tl.add({k:'te',a:c.pair.p4[t],b:t,t:rt?r2(T(rt)-.6):T(346.6)+i*.4,d:1,col:'accent',solid:1})});
+  passTe(tl,c,4,T);
   tl.cast(T(351.5),3,N.prop,'巡航驅逐者'); tl.add({k:'box',t:T(353.8),d:.8,from:'cc',w:9,h:2.5,rot:0,front:1,col:'#8a55d6'});   /* 強風被冰牢擋住：冰牢後面安全（實戰沒人被打到） */
   tl.add({k:'tx',t:T(352),d:3,x:-5,y:-2,s:'躲在冰牢後面'});
   tl.cast(T(353.5),3,N.gavel,'殘暴正義號'); rw(tl,T(356.5),1);
@@ -262,7 +281,7 @@ function scQueue(o={},prev){
 排的位置看自己的「判決」顏色，由北到南固定是 γ・δ・β・α（α 最靠冰牢）。
 ST 把巡航拉到冰牢正南；MT 在三雷快結束時把正義號拉到冰牢北邊。`,
        who:[['D1,D2,D3,D4','先到冰牢北側：依自己判決色的格子'],['MT','把正義號拉到冰牢北邊'],['ST','把巡航拉到冰牢正南']]},
-      {d:T(351)-T(343),n:'四傳（TH 過去重疊）',cap:`TH 到「自己判決顏色」的格子，和那格的 DPS 重疊接毒（換完兩人都不要動）。
+      {d:T(351)-T(343),n:'四傳（TH 過去重疊）',cap:`TH 到「自己判決顏色」的格子，和那格的 DPS 重疊${c.nisiTH?'接回毒':'把毒交給 DPS'}（換完兩人都不要動）。
 本圖（北→南）：${QCOL.map((col,i)=>col+'：'+DD.find(d=>c.ver[d]===col)+'＋'+TH.find(t=>c.ver[t]===col)).join('、')}。`,
        who:[['MT,ST,H1,H2','到自己判決色的格子，和 DPS 重疊'],['D1,D2,D3,D4','排好不動']]},
       {d:T(358)-T(351),n:N.prop+'・'+N.gavel,cap:'螺旋槳強風（混亂）從巡航往北吹 → 全員躲在冰牢後面。\n終審閉庭：每個人的毒和判決顏色一致就過關，冰牢和水龍捲消失。',
