@@ -123,6 +123,7 @@ footer a{color:var(--accent)}
 /* SVG */
 .ar-floor{fill:var(--floor);stroke:var(--floor-edge);stroke-width:.25}
 .ar-grid{stroke:var(--floor-line);stroke-width:.08;fill:none}
+.ar-img{opacity:.92}
 .wm text{font:700 1.3px var(--font-mono);text-anchor:middle;dominant-baseline:central}
 .p circle{stroke:var(--panel);stroke-width:.18}
 .p text{font:700 .78px var(--font-mono);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -187,12 +188,12 @@ footer a{color:var(--accent)}
   </footer>
 </div>
 
-<script src="core.js?v=20261208g"></script>
-<script src="p1.js?v=20261208g"></script>
-<script src="p2.js?v=20261208g"></script>
-<script src="p3.js?v=20261208g"></script>
-<script src="p4.js?v=20261208g"></script>
-<script src="dmg.js?v=20261208g"></script>
+<script src="core.js?v=20261208h"></script>
+<script src="p1.js?v=20261208h"></script>
+<script src="p2.js?v=20261208h"></script>
+<script src="p3.js?v=20261208h"></script>
+<script src="p4.js?v=20261208h"></script>
+<script src="dmg.js?v=20261208h"></script>
 <script>
 (()=>{
 const U=window.UWU,{R,ROLE_CLS}=U;
@@ -206,8 +207,12 @@ const $=id=>document.getElementById(id);
 const esc=U.esc;
 const fmt=t=>t==null?'':`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 
+/* 各階段地面圖（eorzea-weather.com 的 floor-w1fz-*.webp，768px＝場地 40 碼見方） */
+const FLOOR_IMG={garuda:'floors/floor-garuda.webp',ifrit:'floors/floor-ifrit.webp',titan:'floors/floor-titan.webp',ultima:'floors/floor-ultima.webp'};
 function drawStatic(){
+  const fi=state.ph&&FLOOR_IMG[state.ph.key];
   let h='<circle class="ar-floor" r="20"/>';
+  if(fi) h+=`<image class="ar-img" href="${fi}" x="-20" y="-20" width="40" height="40" clip-path="url(#clipA)" preserveAspectRatio="none"/><circle r="20" fill="var(--floor)" fill-opacity=".18"/>`;
   for(const r of [5,10,15]) h+=`<circle class="ar-grid" r="${r}"/>`;
   h+='<line class="ar-grid" x1="-20" y1="0" x2="20" y2="0"/><line class="ar-grid" x1="0" y1="-20" x2="0" y2="20"/>';
   h+='<text class="lbl" x="0" y="-22.6" style="font-size:1.1px;fill:var(--muted)">北</text>';
@@ -232,7 +237,7 @@ function buildRoles(){
 }
 function setPhase(ph){
   if(state.ph===ph) return;
-  state.ph=ph; state.SC=ph.build(state.opts);
+  state.ph=ph; state.SC=ph.build(state.opts); drawStatic();
   $('phases').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.key===ph.key)));
   const list=$('list');let h='',last=null;
   for(const r of ph.rows){
