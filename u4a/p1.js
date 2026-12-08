@@ -14,7 +14,9 @@ const LQ={bossName:N.body,bossCol:'var(--water)',bossR:2.6};
 /* ================= 有生命活水 ================= */
 /* 以下座標以「水圈缺口＝南」為準，再依選項旋轉 g 度 */
 const POOLS={n:[0,-15],e:[15,0],w:[-15,0]};
-const DOLLS=[22.5,112.5,202.5,292.5].map(a=>pol(a,7));
+/* 狩獵人偶 2 種刷新（萌神神）：以缺口為南時，四隻在 22.5° 或 67.5° 起每 90° 一隻，距中心 7 碼 */
+let DOLLS=[22.5,112.5,202.5,292.5].map(a=>pol(a,7));
+const setDolls=off=>{DOLLS=[0,90,180,270].map(a=>pol(a+off,7))};
 function liquidCommon(tl,g,t0,{pools=true,dolls=false,dollFrom=0}={}){
   if(pools) for(const k in POOLS){const p=rotP(POOLS[k],g);tl.add({k:'pool',t:t0,d:INF,x:p[0],y:p[1],r:7,col:'water'});tl.actor({id:'rage'+k,kind:'orb',x:p[0],y:p[1],r:1.5,col:'water',n:N.rage,show:[t0,INF]})}
   if(dolls) DOLLS.forEach((p,i)=>{const q=rotP(p,g);tl.actor({id:'doll'+i,x:q[0],y:q[1],r:1.1,col:'#c0392b',n:'人偶',show:[dollFrom,INF]})});
@@ -106,7 +108,7 @@ function scSplit(o={}){
        who:[['MT','開無敵，吃本體＋手的死刑'],['D4','西：外圈引導 → 往南'],['H1','東：外圈引導 → 往南'],['D3','北：引導後經中央到本體後方'],['*','本體後方']]},
       {d:5.4,n:N.pain,cap:'4 隻狩獵人偶出現（污染蒸氣）→ 不處理。\n2 個水圈出現藍色水球，慢慢往王移動（碰到人或王會爆）。\n苦痛之手：本體和手血量差距大會變成大傷害 → 這套打法不調血量，全團開減傷硬吃。\n減傷時機：離別之手前後開、雙死刑時補上；護盾在萬變水波之後。牽制・昏亂・雪仇・武器破壞一律放在「手」身上。',
        who:[['*','全員在南邊疊好，減傷全開'],['MT','繼續拿著兩隻王']]}],
-    vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`,`出現水球的 2 個水圈（目前：${{nw:'北・西',ne:'北・東',ew:'東・西'}[orbs]}）`],
+    vary:[`水圈缺口的方向（目前：${DIRN[(o.gap!=null?+o.gap:4)]}）`,'狩獵人偶有 2 種刷新位置（依實戰紀錄）',`出現水球的 2 個水圈（目前：${{nw:'北・西',ne:'北・東',ew:'東・西'}[orbs]}）`],
     opts:[{id:'set',label:'實戰紀錄',val:String(o.set!=null?+o.set:1),options:window.TEA_PRESETS.p1.map((x,i)=>[String(i),`${x.tag}（缺口在${DIRN[x.gap]}）`])},
           {id:'orbs',label:'水球出現',val:orbs,options:[['nw','北・西水圈'],['ne','北・東水圈'],['ew','東・西水圈']]}]});
   return sc;
@@ -228,7 +230,7 @@ function build(opts){
   const g=id=>opts[id]||{};
   /* 三段共用同一場實戰：缺口方向取自該場 */
   let set=1; for(const id of ['tea-l-open','tea-l-split','tea-l-burn']) if(opts[id]&&opts[id].set!=null) set=+opts[id].set;
-  const gap=window.TEA_PRESETS.p1[set].gap;
+  const gap=window.TEA_PRESETS.p1[set].gap; setDolls(window.TEA_PRESETS.p1[set].doll||22.5);
   const share=o=>({...o,set,gap});
   const SC={};
   SC['tea-waymarks']=scWaymarks();

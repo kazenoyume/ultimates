@@ -27,7 +27,7 @@ function cast(o){
   const p3={}, p4={};
   for(const d of DD) p3[d]=TH.find(t=>nisiTH?col0[t]===ver[d]:ver[t]===col0[d]);
   for(const t of TH) p4[t]=DD.find(d=>ver[d]===ver[t]);
-  return {WH,IH,TD,WD,W3,w3o,wet,w2,nisiTH,col0,ver,pair:{p3,p4},set,tag:P.tag};
+  return {WH,IH,TD,WD,W3,w3o,wet,w2,nisiTH,col0,ver,pair:{p3,p4},set,tag:P.tag,chak:P.chak!=null?P.chak:90};
 }
 const holders=(c,k)=>{const th=['MT','ST','H1','H2'],d=['D1','D2','D3','D4'];return ((k%2===0)===c.nisiTH)?th:d};
 /* 第 k 傳之後，持有者 r 的毒顏色：二傳前＝開場顏色（配對固定），三傳・四傳後＝自己的判決 */
@@ -44,7 +44,8 @@ const optsOf=(o,keys)=>{
     mark:{id:'mark',label:'計數點名',val:o.mark||'D1D2',options:[['D1D2','D1・D2'],['D1D4','D1・D4'],['D3D2','D3・D2'],['D3D4','D3・D4'],['D1D3','D1・D3（換位）'],['D2D4','D2・D4（換位）']]}};
   return keys.map(k=>all[k]);
 };
-const share=(o,c)=>[`${c.tag}：毒開場給 ${c.nisiTH?'4 名 TH':'4 名 DPS'}、水奶＝${c.WH}、閒奶＝${c.IH}、雷 D＝${c.TD}、一水後拿到水＝${c.WD}（水 D）`];
+const CHN={0:'南北',45:'東北・西南',90:'東西',135:'西北・東南'};
+const share=(o,c)=>[`戰輪在${CHN[c.chak]}兩側場外（共 4 種，6 場實戰出現南北・東西・東北西南）`,`${c.tag}：毒開場給 ${c.nisiTH?'4 名 TH':'4 名 DPS'}、水奶＝${c.WH}、閒奶＝${c.IH}、雷 D＝${c.TD}、一水後拿到水＝${c.WD}（水 D）`];
 
 /* ---------- 開場：散開・非最終審判・系統連接・制導 ---------- */
 function scOpen(o={}){
@@ -62,7 +63,9 @@ function scOpen(o={}){
   tl.each(OUT,T(251),2.2); tl.mv('bj',T(251),2.2,[0,-11]); tl.mv('cc',T(251),2.2,[0,11]);
   for(const k of R8){const p=OUT[k];tl.add({k:'c',t:T(255.4),d:5.2,x:p[0],y:p[1],r:4.2,ghost:1});tl.add({k:'c',t:T(259.8),d:.8,x:p[0],y:p[1],r:4.2})}
   for(const k of R8){const p=OUT[k];tl.mv(k,T(256.4),1.3,[r2(p[0]*.55),r2(p[1]*.55)])}
-  tl.add({k:'tx',t:T(256.2),d:1.2,x:0,y:0,s:N.chakram+'（依戰輪位置躲直線）'});
+  /* 蒸氣戰輪：場外對面 2 個，軸線 4 種（萌神神）：0 南北・45 東北西南・90 東西・135 西北東南 */
+  for(const [i,a] of [[0,c.chak],[1,c.chak+180]]){const p=pol(a,21.5);tl.actor({id:'chak'+i,kind:'orb',x:p[0],y:p[1],r:1.6,col:'#c97a2a',n:'戰輪',show:[T(247.4),T(261)]})}
+  tl.add({k:'tx',t:T(252),d:4.5,x:0,y:0,s:N.chakram+'：躲開戰輪射向的直線'});
   tl.each(init,T(261),1.2);
   tl.cast(T(259.5),3,N.photon,'巡航驅逐者'); rw(tl,T(262.5),1);
   tl.add({k:'tx',t:T(262.5),d:2,x:0,y:-7,s:'全員 HP 剩 1 → 補滿'});

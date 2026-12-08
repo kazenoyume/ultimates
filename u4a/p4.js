@@ -9,8 +9,11 @@ const R8=['MT','ST','H1','H2','D1','D2','D3','D4'];
 const PA={bossName:'完美亞歷山大',bossCol:'#c9a227',bossR:3};
 const done=sc=>finalize({...PA,...sc});
 const PS=k=>window.TEA_PRESETS[k];
-const pick=(o,k)=>{const set=o.set!=null?+o.set:1;return [set,PS(k)[set]]};
-const setOpt=(k,set,lab)=>({id:'set',label:'實戰紀錄',val:String(set),options:PS(k).map((x,i)=>[String(i),x.tag+(lab?'（'+lab(x)+'）':'')])});
+const pick=(o,k)=>{
+  /* 規則版 rS：以實戰 1 的分配、拜火聖禮在南（實戰未出現） */
+  if(k==='be'&&o.set==='rS') return ['rS',{...PS('be')[0],rad:'s',tag:'規則版'}];
+  const set=o.set!=null?+o.set:1;return [set,PS(k)[set]]};
+const setOpt=(k,set,lab,extra=[])=>({id:'set',label:'實戰紀錄',val:String(set),options:[...PS(k).map((x,i)=>[String(i),x.tag+(lab?'（'+lab(x)+'）':'')]),...extra]});
 const COLS={yp:['黃親','#d4a000'],yc:['黃子','#e0b84a'],pp:['紫親','#8a55d6'],pc:['紫子','#a782e0']};
 const SOUTH=Object.fromEntries(R8.map((k,i)=>[k,[r2(-3.6+(i%4)*2.4),r2(6.5+Math.floor(i/4)*2.2)]]));
 const startPos=()=>({...SOUTH,MT:[0,-8.5]});
@@ -140,10 +143,11 @@ function scBeta(o={}){
   else{const Y=[yp,...yc],Pp=[pp,...pc];Y.forEach((r,i)=>tl.mv(r,T(186.6),2,[r2(-1.5+(i%2)*3),r2(-9+Math.floor(i/2)*1.2)]));Pp.forEach((r,i)=>tl.mv(r,T(186.6),2,[r2(-1.5+(i%2)*3),r2(5+Math.floor(i/2)*1.2)]));
     tl.add({k:'c',t:T(188.2),d:.6,x:0,y:-8.4,r:3.5,share:1});tl.add({k:'c',t:T(188.2),d:.6,x:0,y:5.6,r:3.5,share:1})}
   /* 拜火聖禮：往放月環的那隻跑（腳下安全） */
-  const rx=P.rad==='w'?-1:1;
-  tl.actor({id:'rpa',kind:'boss',x:19*rx,y:0,r:2.2,col:'#c9a227',n:'亞',dir:rx>0?270:90,show:[T(189),T(197)]});
-  R8.forEach((r,i)=>tl.mv(r,T(189.6),2.6,[r2(15.6*rx+(i%2)*1.2*rx),r2(-2.4+Math.floor(i/2)*1.3)]));
-  tl.add({k:'o',t:T(193.4),d:.8,x:19*rx,y:0,r0:6,r1:40});
+  /* 拜火聖禮：用過正義之躍的 3 隻（東・南・西）其中一隻放月環 */
+  const RD={e:[90,'東'],w:[270,'西'],s:[180,'南']}[P.rad]||[90,'東'], rp=pol(RD[0],19), rx=P.rad==='w'?-1:1;
+  tl.actor({id:'rpa',kind:'boss',x:rp[0],y:rp[1],r:2.2,col:'#c9a227',n:'亞',dir:(RD[0]+180)%360,show:[T(189),T(197)]});
+  R8.forEach((r,i)=>{const q=pol(RD[0],15.6),n=pol(RD[0]+90,1);const o=(i%4-1.5)*1.2,b=Math.floor(i/4)*1.2;tl.mv(r,T(189.6),2.6,[r2(q[0]+n[0]*o-rp[0]/19*b),r2(q[1]+n[1]*o-rp[1]/19*b)])});
+  tl.add({k:'o',t:T(193.4),d:.8,x:rp[0],y:rp[1],r0:6,r1:40});
   return done({id:'tea-p4-beta',title:N.fb,init,bossDir:0,bossShow:[0,T(173.3)],tl,
     steps:[
       {d:T(132.3),n:'集合',cap:'全員南側。',who:[['*','南側']]},
@@ -155,10 +159,10 @@ function scBeta(o={}){
        who:[[pp,'東：引導跳躍'],[pcNone||pp,'西：引導跳躍'],[pcFar||pp,'南：引導跳躍'],['*','北側']]},
       {d:T(189.4)-T(184.4),n:N.optical+'：'+(P.opt==='spread'?'散開':'分攤'),cap:'制導：分攤＝黃組北・紫組南（標記一定在黃親和紫親身上）；散開＝圍著治療散開。\n跳躍落地後再靠近。',
        who:[[[yp,...yc].join(','),'分攤時：北'],[[pp,...pc].join(','),'分攤時：南']]},
-      {d:T(196)-T(189.4),n:N.rsac,cap:`往南跳的亞歷山大之一會放月環（拜火聖禮）→ 安全點在它腳下（本圖：${rx>0?'東':'西'}邊）。範圍很窄，開衝刺。`,
-       who:[['*',`衝到${rx>0?'東':'西'}邊那隻的腳下`]]}],
-    vary:['黃／紫、親／子、連線的分配（隨機）',`制導種類（目前：${P.opt==='spread'?'散開':'分攤'}）`,`放月環的那隻（目前：${rx>0?'東':'西'}）`],
-    opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`)]});
+      {d:T(196)-T(189.4),n:N.rsac,cap:`往南跳的亞歷山大之一會放月環（拜火聖禮）→ 安全點在它腳下（本圖：${RD[1]}邊）。範圍很窄，開衝刺。`,
+       who:[['*',`衝到${RD[1]}邊那隻的腳下`]]}],
+    vary:['黃／紫、親／子、連線的分配（隨機）',`制導種類（目前：${P.opt==='spread'?'散開':'分攤'}）`,`放月環的那隻（目前：${RD[1]}；東・南・西 3 種，6 場實戰只出現東、西）`],
+    opts:[setOpt('be',set,x=>`${x.opt==='spread'?'散開':'分攤'}・月環${x.rad==='w'?'西':'東'}`,[['rS','規則版：月環在南（實戰未出現）']])]});
 }
 
 /* ---------- 神聖大審判（萌神神「3 穿 1」） ---------- */
