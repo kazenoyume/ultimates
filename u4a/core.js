@@ -138,7 +138,8 @@ function renderScene(sc,t,opt={}){
         const ff=f.k==='box'?f:f;
         aoe+=`<path d="${shapeOf(ff,o)}" fill-rule="evenodd" ${aoeStyle(f,p)}/>`;break}
       case 'pool':{const o=origin(f);if(!o)break;const a=Math.min(1,(t-f.t)/.3,(f.t+f.d-t)/.4);ground+=`<path d="${shapeOf(f,o)}" fill-rule="evenodd" ${poolStyle(f,Math.max(0,a))}/>`;if(f.s) ground+=label(o[0],o[1],f.s,.8,colOf(f.col),700);break}
-      case 'rw':aoe+=`<circle r="19.6" fill="none" stroke="var(--aoe)" stroke-width="${r2(.8*(1-p)+.3)}" stroke-opacity="${r2(.9-.5*p)}"/>`;break;
+      /* 全體攻擊：整個場地塗色閃一下（不是只有外框），中央標「全體」 */
+      case 'rw':aoe+=`<circle r="19.6" fill="var(--aoe)" fill-opacity="${r2(.34*(1-p)+.06)}" stroke="var(--aoe)" stroke-width="${r2(.8*(1-p)+.3)}" stroke-opacity="${r2(.9-.5*p)}"/>`;top+=pillSvg(0,-17.2,'全體',1.1,'var(--aoe)','#fff');break;
       case 'ring':{const o=origin(f)||[0,0];const rr=f.r0+(f.r1-f.r0)*p;aoe+=`<circle cx="${o[0]}" cy="${o[1]}" r="${r2(rr)}" fill="none" stroke="${colOf(f.col||'accent')}" stroke-width=".45" opacity="${r2(.95*(1-p*.6))}"/>`;break}
       case 'arrow':{const a=f.from?P(f.from):[f.x,f.y],b=f.to?P(f.to):[f.x2,f.y2];if(!a||!b)break;const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),c=colOf(f.col||'accent');
         const e=[b[0]-Math.cos(ang)*.9,b[1]-Math.sin(ang)*.9],l=[b[0]-Math.cos(ang-.5)*1.6,b[1]-Math.sin(ang-.5)*1.6],r=[b[0]-Math.cos(ang+.5)*1.6,b[1]-Math.sin(ang+.5)*1.6];
