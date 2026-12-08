@@ -111,6 +111,7 @@ svg.arena{display:block;width:100%;max-width:560px;aspect-ratio:46/47;margin:4px
 .dmg .ty.p{color:var(--earth);border-color:var(--earth)} .dmg .ty.m{color:var(--purple);border-color:var(--purple)}
 .dmg .none{color:var(--muted)}
 .dmg .src{margin-top:6px;font-size:11px;color:var(--muted)}
+.dmg .lb{display:block;font-size:10.5px;color:var(--accent);white-space:nowrap}
 .dmg .x{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:2px}
 .dmg .dg{font:600 10px var(--font-body);padding:0 5px;border-radius:4px;border:1px dashed var(--muted);color:var(--muted);white-space:nowrap}
 .dmg td.sk{min-width:6.5em}
@@ -186,12 +187,12 @@ footer a{color:var(--accent)}
   </footer>
 </div>
 
-<script src="core.js?v=20261208e"></script>
-<script src="p1.js?v=20261208e"></script>
-<script src="p2.js?v=20261208e"></script>
-<script src="p3.js?v=20261208e"></script>
-<script src="p4.js?v=20261208e"></script>
-<script src="dmg.js?v=20261208e"></script>
+<script src="core.js?v=20261208f"></script>
+<script src="p1.js?v=20261208f"></script>
+<script src="p2.js?v=20261208f"></script>
+<script src="p3.js?v=20261208f"></script>
+<script src="p4.js?v=20261208f"></script>
+<script src="dmg.js?v=20261208f"></script>
 <script>
 (()=>{
 const U=window.UWU,{R,ROLE_CLS}=U;
@@ -268,9 +269,9 @@ function renderDmg(sc,i){
   const nd=rows.filter(e=>e.dg).length;
   box.innerHTML=`<div class="hd"><b>本步傷害技能</b><span>第 ${i+1} 步・${rows.length} 招${nd?`（閃避 ${nd}）`:''}</span></div>`+
     (rows.length?`<div class="tw"><table><thead><tr><th class="n">時間</th><th>技能</th><th class="n">原始傷害</th></tr></thead><tbody>${
-      rows.map(e=>`<tr${e.dg?' class="dodge"':''}><td class="n">${fmtT(e.tm)}</td><td class="sk">${esc(e.nm)}${e.x?`<span class="x">×${e.x}</span>`:''}${ty(e.ty)}${e.dg?dg:''}</td><td class="n">${e.dtx?esc(e.dtx):fmtN(e.dmg)}</td></tr>`).join('')
+      rows.map(e=>`<tr${e.dg?' class="dodge"':''}><td class="n">${fmtT(e.tm)}</td><td class="sk">${esc(e.nm)}${e.x?`<span class="x">×${e.x}</span>`:''}${ty(e.ty)}${e.dg?dg:''}</td><td class="n">${e.dtx?esc(e.dtx):fmtN(e.dmg)}${e.lb?`<span class="lb">LB3 下 ${esc(e.lb)}</span>`:''}</td></tr>`).join('')
     }</tbody></table></div>`:'<div class="none">這一步沒有傷害技能。</div>')+
-    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）；「—」＝查無可信數字；「閃避」＝有施放、正常處理沒人會被打到的招式；×N＝同一步裡 N 次。</div>`;
+    `<div class="src">原始傷害：mit.xivtc.com 時間軸（未減傷的參考值）；「—」＝查無可信數字；「閃避」＝有施放、正常處理沒人會被打到的招式；×N＝同一步裡 N 次；「LB3 下」＝坦克 LB3 期間實際吃到的傷害（ずんだもん絶アルテマ解說影片）。</div>`;
 }
 
 let lastStep=-1,lastSc=null;
