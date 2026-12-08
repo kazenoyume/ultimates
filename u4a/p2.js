@@ -109,12 +109,12 @@ function outAng(c){
 /* ---------- 開場：散開・非最終審判・系統連接・制導 ---------- */
 function scOpen(o={}){
   const c=cast(o), tl=new TL(), T=t=>r2(t-229);
-  const init=U.grid([0,0]);
   const SP=Object.fromEntries(R8.map(k=>[k,SPR(jr(c,k))]));
+  const init=Object.fromEntries(R8.map(k=>[k,SPR(k)]));   /* 接麻將結束的小八角 */
   tl.actor(BJ(0,-6,{dir:180})); tl.actor(CC(0,6,{dir:0}));
   const M=mover(tl,{...init,bj:[0,-6],cc:[0,6]});
   /* 1. 八方散開（全員同時一步到位） */
-  for(const k of R8) M(k,T(229.3),SP[k],1.6);
+  for(const k of R8) if(c.sw&&(k==='D1'||k==='D2')) M(k,T(229.3),SP[k],1.6);   /* D1・D2 職責互換的場次才需要交換位置 */
   tl.cast(T(234.3),4,N.whirl,'巡航驅逐者'); rw(tl,T(238.3),1.2);
   tl.cast(T(237.3),4,N.nisi,'殘暴正義號');
   nisiBadges(tl,c,T);
@@ -139,7 +139,7 @@ function scOpen(o={}){
   const side=CHN[(c.chak+90)%180]||'';
   return done({id:'tea-p2-open',title:'開場・非最終審判・制導',init,tl,
     steps:[
-      {d:T(238.3),n:'散開・'+N.whirl,cap:`全員從場中一起走到八方（場中圓環上）：MT 北、${jr(c,'D1')} 東北、H2 東、D4 東南、ST 南、${jr(c,'D2')} 西南、H1 西、D3 西北。\n龍捲風（全體）→ 開減傷。`,
+      {d:T(238.3),n:'散開・'+N.whirl,cap:`全員已在麻將結束時的小八角（場中圓環上）：MT 北、${jr(c,'D1')} 東北、H2 東、D4 東南、ST 南、${jr(c,'D2')} 西南、H1 西、D3 西北。\n龍捲風（全體）→ 開減傷。`,
        who:[['*','八方散開']]},
       {d:T(247.4)-T(238.3),n:N.nisi,cap:'4 種「毒」（最終判決 α・β・γ・δ）全部給 TH 或全部給 DPS，每人一種。\n之後要依「傳毒」把毒換來換去。',who:[['*','確認毒在哪一組']]},
       {d:T(251)-T(247.4),n:N.link+'・水雷點名',cap:`水（3 人分攤）點 1 名治療、雷（2 人分攤）點 1 名 DPS。\n本圖：水奶＝${c.WH}、雷 D＝${c.TD}。`,who:[[c.WH,'水奶'],[c.TD,'雷 D']]},

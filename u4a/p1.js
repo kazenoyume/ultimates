@@ -241,7 +241,10 @@ function scLC(o={}){
     tl.add({k:'mk',s:(n+1)+' 號',t:t2-1.6,d:1.6,on:num[n+1],col:'#d04040'});
   }
   rw(tl,T(226.1),1.2);
-  tl.each(Object.fromEntries(R8.map((k,i)=>[k,pol(S0+270+(i-3.5)*12,6)])),T(224),1.6);
+  /* 正義飛踢：8 號衝鋒結束後全員同時一步到場中小八角（職責固定方位，和 P2 開場八方相同）：
+     MT 北、D1 東北、H2 東、D4 東南、ST 南、D2 西南、H1 西、D3 西北（半徑 4） */
+  const OCT={MT:0,D1:45,H2:90,D4:135,ST:180,D2:225,H1:270,D3:315};
+  tl.each(Object.fromEntries(R8.map(k=>[k,pol(OCT[k],4)])),T(223.1),2.6);
   const SN={n:'南北 → 北邊起手',e:'東西 → 東邊起手',ne:'東北・西南 → 東北起手',nw:'西北・東南 → 西北起手'};
   const who=k=>R8.filter(r=>ns[r]===k)[0];
   const sc=finalize({id:'tea-lc',title:N.lc+'（麻將 1211）',init,tl,noBoss:1,
@@ -258,7 +261,7 @@ function scLC(o={}){
        who:[[who(5),'外圈吃劍'],[who(6),'內側吃衝鋒'],['*','停在第 8 發炸過的位置']]},
       {d:T(223.4)-T(219),n:'7・8 號',cap:`再過 1 格（${who(7)}・${who(8)}）。\n其他人停在第 8 發炸過的位置，不要超過第 9 發。`,
        who:[[who(7),'外圈吃劍'],[who(8),'內側吃衝鋒'],['*','原地等']]},
-      {d:3.6,n:N.jkick,cap:'殘暴正義號登場，全體攻擊（正義飛踢）→ 開減傷。',who:[['*','集合，開減傷']]}],
+      {d:3.6,n:N.jkick,cap:'8 號吃完衝鋒後，全員同時一步走到場中排成小八角（MT 北、D1 東北、H2 東、D4 東南、ST 南、D2 西南、H1 西、D3 西北）。\n殘暴正義號登場，全體攻擊（正義飛踢）→ 開減傷。站好的位置就是 P2 開場的八方。',who:[['*','場中小八角，開減傷']]}],
     vary:[`第 1 發的方向（目前：${SN[start]}）。6 場實戰都是順時針`,'號碼分配（隨機）'],
     opts:[{id:'set',label:'情形',val:String(set),options:TEA_uniq(LCP().map((x,i)=>[String(i),{n:'北邊開始',e:'東邊開始',ne:'東北開始',nw:'西北開始'}[x.start]]))}]});
   return sc;
