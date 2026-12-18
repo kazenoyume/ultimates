@@ -78,7 +78,12 @@ svg.arena{display:block;width:100%;max-width:560px;aspect-ratio:46/47;margin:4px
 .ctrl button.play{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:700;min-width:64px}
 .ctrl .clock{font:500 12px var(--font-mono);color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
 .ctrl select{font:inherit;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
-.scrub{width:100%;margin-top:8px;accent-color:var(--accent)}
+.scrub{width:100%;margin-top:4px;accent-color:var(--accent)}
+.segs{display:flex;gap:2px;margin-top:8px;height:22px}
+.segs button{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:4px;font:600 11px var(--font-mono);padding:0 2px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative}
+.segs button[aria-current="true"]{border-color:var(--accent);color:var(--fg);background:var(--accent-soft)}
+.segs button i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.18;pointer-events:none}
+.ctrl label.auto{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);cursor:pointer}
 
 .info{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
 .info h2{margin:0;font-size:20px;font-weight:900;text-wrap:balance}
@@ -157,6 +162,7 @@ footer a{color:var(--accent)}
           <g id="aoe" clip-path="url(#clipA)"></g>
           <g id="dyn"></g>
         </svg>
+        <div class="segs" id="segs" aria-label="分段"></div>
         <input class="scrub" id="scrub" type="range" min="0" max="10" step="0.01" value="0" aria-label="時間">
         <div class="ctrl">
           <button id="bPrev" title="上一步">◀ 上一步</button>
@@ -166,6 +172,7 @@ footer a{color:var(--accent)}
           <label style="font-size:13px;color:var(--muted)">速度
             <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select>
           </label>
+          <label class="auto" title="一段播完自動接著播下一段"><input type="checkbox" id="autoNext">自動接下一段</label>
           <span class="clock" id="clock">0.0 / 0.0 秒</span>
         </div>
       </div>
@@ -321,6 +328,24 @@ function syncList(scroll){
     if((scroll||moved)&&r===pick&&matchMedia('(min-width:960px)').matches) el.scrollIntoView({block:'nearest'});
   });
 }
+/* 時間軸分段：每一步一格（寬度＝時間長短），點了跳到那一步；目前這步的進度用底色顯示 */
+let segSc=null;
+function renderSegs(){
+  const sc=state.sc, box=$('segs'), i=stepIdx();
+  if(segSc!==sc){segSc=sc;
+    box.innerHTML=sc.steps.length>1?sc.steps.map((st,k)=>`<button data-k="${k}" style="flex-grow:${Math.max(.6,st.d)}" title="${k+1}. ${esc(st.n)}">${k+1} ${esc(st.n)}<i></i></button>`).join(''):'';
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.t=sc.starts[+b.dataset.k];state.playing=true;lastPick=null;render()});}
+  box.querySelectorAll('button').forEach((b,k)=>{const s0=sc.starts[k],s1=k<sc.starts.length-1?sc.starts[k+1]:sc.total;
+    b.setAttribute('aria-current',String(k===i)); b.firstElementChild.style.width=`${Math.max(0,Math.min(1,(state.t-s0)/Math.max(.01,s1-s0)))*100}%`;});
+}
+/* 自動接下一段：這段播完 → 開下一個情境（同階段的下一段，最後一段接下一階段） */
+function nextRow(){
+  const rows=state.ph.rows, cur=state.sc.id;
+  let k=-1; rows.forEach((r,j)=>{if(r.sc===cur) k=j});
+  for(let j=k+1;j<rows.length;j++){const r=rows[j]; if(r.sc!==cur&&r.t!=null&&state.SC[r.sc]) return r.id}
+  const order=PHASE_SLOTS.map(([key])=>U.phases.find(p=>p.key===key)).filter(Boolean), pi=order.indexOf(state.ph);
+  const np=order[pi+1]; if(!np) return null; const r=np.rows.find(r=>r.t!=null); return r?r.id:null;
+}
 function render(){
   const sc=state.sc,t=state.t;
   const o=U.renderScene(sc,t,{role:state.role});
@@ -331,13 +356,13 @@ function render(){
   $('scrub').value=t;
   $('clock').textContent=`${t.toFixed(1)} / ${sc.total.toFixed(1)} 秒`;
   $('bPlay').textContent=state.playing?'暫停':(t>=sc.total-1e-3?'重播':'播放');
-  renderInfo(false); syncList(false);
+  renderInfo(false); syncList(false); renderSegs();
 }
 let prevTs=null;
 function frame(ts){
   if(state.playing&&prevTs!=null){
     state.t=Math.min(state.sc.total,state.t+(ts-prevTs)/1000*state.speed);
-    if(state.t>=state.sc.total) state.playing=false;
+    if(state.t>=state.sc.total){state.playing=false; if($('autoNext').checked){const id=nextRow(); if(id){location.hash=id; return}}}
     render();
   }
   prevTs=ts; requestAnimationFrame(frame);
@@ -347,6 +372,7 @@ $('bPrev').onclick=()=>{const i=stepIdx();const s=state.sc.starts;state.t=(state
 $('bNext').onclick=()=>{const i=stepIdx();const s=state.sc.starts;if(i<s.length-1){state.t=s[i+1];state.playing=true;render()}};
 $('bRe').onclick=()=>{state.t=state.sc.starts[stepIdx()];state.playing=true;render()};
 $('speed').onchange=e=>{state.speed=+e.target.value};
+$('autoNext').checked=store.get('auto-next')==='1'; $('autoNext').onchange=e=>store.set('auto-next',e.target.checked?'1':'0');
 $('scrub').oninput=e=>{state.t=+e.target.value;state.playing=false;render()};
 document.addEventListener('keydown',e=>{if(e.target.closest('select,input'))return;if(e.key===' '&&!e.target.closest('.row,button')){e.preventDefault();$('bPlay').click()}});
 window.addEventListener('hashchange',()=>openRow(location.hash.slice(1)));
