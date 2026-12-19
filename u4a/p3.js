@@ -98,6 +98,10 @@ function scInception(o={}){
   const CP=[[5,17.5],[-5,17.5],[-5,7],[5,7]].map(F);
   S.orb.forEach((r,i)=>go(r,T(552.2),OP[i]));
   S.cry.forEach((r,i)=>go(r,T(552.2),CP[i]));
+  /* 結晶放完 → 往亞歷山大方向(北)退開離結晶，躲「結晶破裂的距離衰減傷害」
+     （後排兩人往外繞、不穿過前排結晶；退到綠球飛行線還沒下來的低位） */
+  const CM=[[11,3],[-11,3],[4,0],[-4,0]].map(F);
+  S.cry.forEach((r,i)=>go(r,T(554.6),CM[i]));
   S.orb.forEach((r,i)=>{const te=T(561)+i*.6;
     tl.actor({id:'orb'+i,kind:'orb',x:OS[i][0],y:OS[i][1],r:1.4,col:'#4fd18b',show:[T(552),te]});
     tl.add({k:'te',a:'orb'+i,b:r,t:T(552),d:r2(te-T(552)),col:'green'});
@@ -105,17 +109,17 @@ function scInception(o={}){
     tl.add({k:'c',t:te-.5,d:.5,on:r,r:6,col:'#4fd18b'});   /* 以太炸彈 半徑 6 */
     tl.add({k:'pool',t:te,d:r2(T(586)-te),x:OP[i][0],y:OP[i][1],r:4.5,col:'#4fd18b',safe:1})});   /* 綠圈（減速帶）對玩家無害、但彼此不能重疊；只有真心不能碰 */
   tl.cast(T(549.4),3,N.crystal,'至尊亞歷山大');
-  S.cry.forEach(r=>tl.add({k:'c',t:T(556.6),d:1.6,on:r,r:5}));   /* 結晶落在被點名的人腳下 */
-  S.cry.forEach((r,i)=>tl.actor({id:'cry'+i,x:CP[i][0],y:CP[i][1],r:1,col:'#9ad0ff',n:'結晶',show:[T(558.2),T(586)]}));
+  S.cry.forEach((r,i)=>tl.add({k:'c',t:T(556.6),d:1.6,x:CP[i][0],y:CP[i][1],r:3.5}));   /* 結晶在原落點破裂（距離衰減、半徑＝致命近場）；放結晶的人已退開 */
+  S.cry.forEach((r,i)=>tl.actor({id:'cry'+i,x:CP[i][0],y:CP[i][1],r:1,col:'#9ad0ff',n:'結晶',show:[T(553.5),T(586)]}));
   /* 真心：從夏諾雅往亞歷山大方向直線移動、碰 4 個結晶後停住，之後飄到亞歷山大要再出現的位置 */
   const end=pol(eAbs,21.5);
   tl.actor({id:'heart',kind:'orb',x:0,y:F([0,21])[1],r:1.6,col:'#ff7fb0',n:N.heart,show:[T(551),T(588)]});
   tl.mv('heart',T(558.5),4,F([0,9])); tl.mv('heart',T(583),3,end);
   /* 集合點（正義號和亞歷山大之間＝臨時西北），8 格 3×3 */
   const G=F([-13,-13]), GS=r=>{const i=R8.indexOf(r);return [r2(G[0]+(i%3-1)*1.1),r2(G[1]+(Math.floor(i/3)-1)*1.1*sy)]};
-  /* 綠球「先爆炸、大家才前往集合區」：綠球全爆完(T562)前 —— 連線組在亞歷山大兩側原地等球撞到自己、
-     結晶組在南方形原地等結晶破碎，誰都不要提早移動（否則會跟飛向對側的綠球撞在一起）。
-     爆完後：兩坦去火位（MT 正義號正前方、ST 正義號臨時南側），其餘貼邊去集合點 */
+  /* 綠球「先爆炸、連線組才前往集合區」：連線組在亞歷山大兩側原地等球撞到自己、爆完(T562)才走；
+     結晶組放完結晶已先退開躲破裂，之後在低位待命。全部爆完後：兩坦去火位（MT 正義號正前方、
+     ST 正義號臨時南側），其餘貼邊去集合點 */
   const TK={MT:[-18.3,0],ST:F([-17.5,8])};
   for(const r of R8) go(r,T(562.8),TK[r]||GS(r));
   /* 場中（偏真心那側）等時空潛行：兩排 */
