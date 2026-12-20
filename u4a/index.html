@@ -225,7 +225,7 @@ const esc=U.esc;
 const fmt=t=>t==null?'':`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 
 function drawStatic(floor){
-  let h='<circle class="ar-floor" r="20"/>';
+  let h='<circle class="ar-floor" r="22" style="opacity:.4"/><circle class="ar-floor" r="20"/>';
   const F=window.TEA_FLOORS&&window.TEA_FLOORS[floor];
   if(F) h+=F(); else{for(const r of [5,10,15]) h+=`<circle class="ar-grid" r="${r}"/>`;
   h+='<line class="ar-grid" x1="-20" y1="0" x2="20" y2="0"/><line class="ar-grid" x1="0" y1="-20" x2="0" y2="20"/>';}
